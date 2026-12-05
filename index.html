@@ -13,7 +13,6 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <title>Doppelkopf PAD</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
 :root {
     --bg-main: #f0f2f5;
@@ -1276,6 +1275,7 @@ th {
                     <!-- Tab 2: GitHub Sync (Private Data Repo) -->
                     <div id="ds-github-view" style="display: none;">
                         <div id="gh-status-banner" class="sync-status-banner"></div>
+                        <div id="gh-ios-hint" class="sync-status-banner warn" style="display: none;"></div>
 
                         <div class="sync-card" id="gh-actions-card">
                             <h4>🔄 Synchronisation (Pull / Merge / Push)</h4>
@@ -1309,24 +1309,24 @@ th {
                             <div class="sync-form-grid">
                                 <div class="sync-field">
                                     <label for="gh-owner">GitHub Benutzer / Org</label>
-                                    <input type="text" id="gh-owner" class="pad-input" placeholder="z. B. ralph" autocomplete="off" autocapitalize="none">
+                                    <input type="text" id="gh-owner" class="pad-input" placeholder="z. B. ralph" autocomplete="off" autocapitalize="none" onchange="autoSaveGitHubSyncDraft()" onblur="autoSaveGitHubSyncDraft()">
                                 </div>
                                 <div class="sync-field">
                                     <label for="gh-repo">Privates Daten-Repo</label>
-                                    <input type="text" id="gh-repo" class="pad-input" placeholder="z. B. doppelkopf-data" autocomplete="off" autocapitalize="none">
+                                    <input type="text" id="gh-repo" class="pad-input" placeholder="z. B. doppelkopf-data" autocomplete="off" autocapitalize="none" onchange="autoSaveGitHubSyncDraft()" onblur="autoSaveGitHubSyncDraft()">
                                 </div>
                                 <div class="sync-field">
                                     <label for="gh-branch">Branch</label>
-                                    <input type="text" id="gh-branch" class="pad-input" placeholder="main" value="main" autocomplete="off" autocapitalize="none">
+                                    <input type="text" id="gh-branch" class="pad-input" placeholder="main" value="main" autocomplete="off" autocapitalize="none" onchange="autoSaveGitHubSyncDraft()" onblur="autoSaveGitHubSyncDraft()">
                                 </div>
                                 <div class="sync-field">
                                     <label for="gh-path">Dateipfad im Repo</label>
-                                    <input type="text" id="gh-path" class="pad-input" placeholder="doppelkopf_pad_data.json" value="doppelkopf_pad_data.json" autocomplete="off" autocapitalize="none">
+                                    <input type="text" id="gh-path" class="pad-input" placeholder="doppelkopf_pad_data.json" value="doppelkopf_pad_data.json" autocomplete="off" autocapitalize="none" onchange="autoSaveGitHubSyncDraft()" onblur="autoSaveGitHubSyncDraft()">
                                 </div>
                                 <div class="sync-field full-width">
                                     <label for="gh-token">Fine-Grained Personal Access Token</label>
                                     <div class="token-input-wrap">
-                                        <input type="password" id="gh-token" class="pad-input" placeholder="github_pat_..." autocomplete="off" autocapitalize="none" spellcheck="false">
+                                        <input type="password" id="gh-token" class="pad-input" placeholder="github_pat_..." autocomplete="off" autocapitalize="none" spellcheck="false" onchange="autoSaveGitHubSyncDraft()" onblur="autoSaveGitHubSyncDraft()">
                                         <button type="button" class="btn-secondary" style="border: 1px solid var(--border); padding: 10px 12px;" onclick="toggleGitHubTokenVisibility()" title="Token anzeigen/verbergen">👁️</button>
                                     </div>
                                 </div>
@@ -1335,6 +1335,17 @@ th {
                                 <button type="button" class="btn-primary" onclick="saveGitHubSyncSettings()">💾 Einstellungen speichern</button>
                                 <button type="button" class="btn-secondary" style="border: 1px solid var(--border);" onclick="testGitHubConnection()">🔍 Verbindung testen</button>
                                 <button type="button" class="btn-secondary" style="border: 1px solid var(--border); color: var(--danger);" onclick="clearGitHubSyncSettings()">🗑️ Token löschen</button>
+                            </div>
+                        </div>
+
+                        <div class="sync-card">
+                            <h4>🔗 Einrichtungslink direkt in dieser App übernehmen (ideal für iPhone / iPad Home-Bildschirm)</h4>
+                            <p style="margin: 0 0 10px; font-size: 12.5px; color: var(--text-muted); line-height: 1.45;">
+                                Da iPhone &amp; iPad den Speicher zwischen <strong>Safari</strong> und einer <strong>Home-Bildschirm-App</strong> strikt trennen, kannst du einen kopierten Einrichtungslink (<code>...#ghsync=...</code>) hier direkt in der Home-Bildschirm-App einfügen – dauerhaft gespeichert in <code>localStorage</code> &amp; <code>IndexedDB</code>.
+                            </p>
+                            <div class="token-input-wrap">
+                                <input type="text" id="gh-setup-link-input" class="pad-input" style="padding: 10px 12px; font-size: 14px;" placeholder="https://...#ghsync=... hier einfügen" autocomplete="off" autocapitalize="none" spellcheck="false">
+                                <button type="button" class="btn-primary" style="padding: 10px 14px;" onclick="applyPastedGitHubSetupLink()">✅ Übernehmen</button>
                             </div>
                         </div>
 
@@ -1421,7 +1432,9 @@ function closeHelpModal() {
 }
 
 // --- Initialization ---
-window.onload = () => {
+function startDoppelkopfApp() {
+    if (window.__dokoAppInitialized) return;
+    window.__dokoAppInitialized = true;
     loadState();
     if (state.currentGame) {
         showView('board');
@@ -1431,7 +1444,7 @@ window.onload = () => {
         updatePlayerOptions();
     }
     initDataAndSync();
-};
+}
 
 function updatePlayerOptions() {
     const inputs = document.querySelectorAll('.player-name-input');
@@ -1486,7 +1499,14 @@ function loadState() {
 }
 
 function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+        console.warn('localStorage saveState fehlgeschlagen:', e);
+    }
+    if (typeof idbKvSet === 'function') {
+        idbKvSet('app_state', JSON.parse(JSON.stringify(state))).catch(() => {});
+    }
 }
 
 // --- Navigation ---
@@ -4006,33 +4026,161 @@ function updateSyncStatusDots(configured) {
     });
 }
 
-// --- GitHub Sync Config Storage (strictly separate from game backup!) ---
-function getGitHubSyncConfig() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY_GH_SYNC);
-        if (!raw) {
-            return { owner: '', repo: '', branch: DEFAULT_GH_BRANCH, path: DEFAULT_GH_PATH, token: '', lastSyncAt: null, lastSyncAction: '', lastRemoteSha: null, repoPrivate: null };
+// --- IndexedDB Mirror (zuverlässige Persistenz für iOS / iPadOS Home-Bildschirm PWAs) ---
+const IDB_NAME = 'doko_pad_persist_v1';
+const IDB_STORE = 'kv';
+let cachedGhSyncConfig = null;
+
+function openPersistDb() {
+    return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+            resolve(null);
+            return;
         }
-        const parsed = JSON.parse(raw);
-        return {
-            owner: (parsed.owner || '').trim(),
-            repo: (parsed.repo || '').trim(),
-            branch: (parsed.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH,
-            path: (parsed.path || DEFAULT_GH_PATH).trim().replace(/^\/+/, '') || DEFAULT_GH_PATH,
-            token: (parsed.token || '').trim(),
-            lastSyncAt: parsed.lastSyncAt || null,
-            lastSyncAction: parsed.lastSyncAction || '',
-            lastRemoteSha: parsed.lastRemoteSha || null,
-            repoPrivate: typeof parsed.repoPrivate === 'boolean' ? parsed.repoPrivate : null
-        };
-    } catch (_) {
-        return { owner: '', repo: '', branch: DEFAULT_GH_BRANCH, path: DEFAULT_GH_PATH, token: '', lastSyncAt: null, lastSyncAction: '', lastRemoteSha: null, repoPrivate: null };
+        try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(IDB_STORE)) {
+                    db.createObjectStore(IDB_STORE);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch (_) {
+            resolve(null);
+        }
+    });
+}
+
+async function idbKvGet(key) {
+    const db = await openPersistDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+        } catch (_) {
+            resolve(null);
+        }
+    });
+}
+
+async function idbKvSet(key, value) {
+    const db = await openPersistDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+        } catch (_) {
+            resolve(false);
+        }
+    });
+}
+
+async function idbKvDelete(key) {
+    const db = await openPersistDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+        } catch (_) {
+            resolve(false);
+        }
+    });
+}
+
+function isIosOrIpadOs() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    const isAppleTouch = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isAppleTouch;
+}
+
+function isStandalonePwaMode() {
+    if (typeof window === 'undefined') return false;
+    return Boolean(
+        (window.navigator && window.navigator.standalone === true) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    );
+}
+
+function updateIosSyncHint() {
+    const hintEl = document.getElementById('gh-ios-hint');
+    if (!hintEl) return;
+    if (!isIosOrIpadOs()) {
+        hintEl.style.display = 'none';
+        return;
+    }
+    const configured = isGitHubSyncConfigured();
+    if (!isStandalonePwaMode()) {
+        hintEl.style.display = 'block';
+        hintEl.innerHTML = '<strong>📱 iPhone / iPad Hinweis (Safari):</strong> Safari und die App auf dem <strong>Home-Bildschirm</strong> haben unter iOS getrennte Speicher! Füge diese Seite zuerst über <em>Teilen → Zum Home-Bildschirm</em> hinzu, öffne danach das <strong>Home-Bildschirm-Icon</strong> und füge dort unten den Einrichtungslink (oder die Zugangsdaten) ein – dann bleiben sie bei jedem Start gespeichert.';
+    } else if (!configured) {
+        hintEl.style.display = 'block';
+        hintEl.innerHTML = '<strong>📱 iPhone / iPad Home-Bildschirm-App:</strong> Diese App nutzt ihren eigenen, von Safari getrennten Speicher. Füge den kopierten Einrichtungslink unten direkt im Feld <em>„Einrichtungslink direkt in dieser App übernehmen“</em> ein (oder trage die Zugangsdaten hier ein) – sie werden ab sofort doppelt in <code>localStorage</code> &amp; <code>IndexedDB</code> gesichert.';
+    } else {
+        hintEl.style.display = 'none';
     }
 }
 
+// --- GitHub Sync Config Storage (strictly separate from game backup!) ---
+function normalizeGhSyncConfigObj(parsed) {
+    if (!parsed || typeof parsed !== 'object') {
+        return { owner: '', repo: '', branch: DEFAULT_GH_BRANCH, path: DEFAULT_GH_PATH, token: '', lastSyncAt: null, lastSyncAction: '', lastRemoteSha: null, repoPrivate: null };
+    }
+    return {
+        owner: (parsed.owner || '').trim(),
+        repo: (parsed.repo || '').trim(),
+        branch: (parsed.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH,
+        path: (parsed.path || DEFAULT_GH_PATH).trim().replace(/^\/+/, '') || DEFAULT_GH_PATH,
+        token: (parsed.token || '').trim(),
+        lastSyncAt: parsed.lastSyncAt || null,
+        lastSyncAction: parsed.lastSyncAction || '',
+        lastRemoteSha: parsed.lastRemoteSha || null,
+        repoPrivate: typeof parsed.repoPrivate === 'boolean' ? parsed.repoPrivate : null
+    };
+}
+
+function getGitHubSyncConfig() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_GH_SYNC);
+        if (raw) {
+            const normalized = normalizeGhSyncConfigObj(JSON.parse(raw));
+            cachedGhSyncConfig = normalized;
+            return normalized;
+        }
+    } catch (_) {}
+    if (cachedGhSyncConfig) {
+        return { ...cachedGhSyncConfig };
+    }
+    return normalizeGhSyncConfigObj(null);
+}
+
 function persistGitHubSyncConfig(cfg) {
-    localStorage.setItem(STORAGE_KEY_GH_SYNC, JSON.stringify(cfg));
+    const normalized = normalizeGhSyncConfigObj(cfg);
+    cachedGhSyncConfig = normalized;
+    let lsOk = true;
+    try {
+        localStorage.setItem(STORAGE_KEY_GH_SYNC, JSON.stringify(normalized));
+    } catch (e) {
+        lsOk = false;
+        console.warn('localStorage persistGitHubSyncConfig fehlgeschlagen:', e);
+    }
+    idbKvSet('gh_sync_cfg', normalized).catch(() => {});
     renderDataSyncOverview();
+    updateIosSyncHint();
+    if (!lsOk) {
+        setGitHubActionLog('⚠️ Hinweis: Browser-localStorage ist blockiert (z. B. Privater Modus oder Cookies blockiert). Einstellungen wurden in IndexedDB gesichert.', true);
+    }
 }
 
 function isGitHubSyncConfigured(cfg = getGitHubSyncConfig()) {
@@ -4047,6 +4195,14 @@ function loadGitHubSyncForm() {
     setVal('gh-branch', cfg.branch || DEFAULT_GH_BRANCH);
     setVal('gh-path', cfg.path || DEFAULT_GH_PATH);
     setVal('gh-token', cfg.token);
+    updateIosSyncHint();
+}
+
+function autoSaveGitHubSyncDraft() {
+    const cfg = readGitHubSyncForm();
+    if (cfg.owner || cfg.repo || cfg.token) {
+        persistGitHubSyncConfig(cfg);
+    }
 }
 
 function readGitHubSyncForm() {
@@ -4088,7 +4244,9 @@ function clearGitHubSyncSettings() {
         'GitHub-Zugangsdaten entfernen?',
         'Das gespeicherte Token und die Repo-Einstellungen werden von diesem Gerät gelöscht. Deine lokalen Spielstände bleiben erhalten.',
         () => {
-            localStorage.removeItem(STORAGE_KEY_GH_SYNC);
+            cachedGhSyncConfig = null;
+            try { localStorage.removeItem(STORAGE_KEY_GH_SYNC); } catch (_) {}
+            idbKvDelete('gh_sync_cfg').catch(() => {});
             loadGitHubSyncForm();
             const qrBox = document.getElementById('gh-qr-container');
             if (qrBox) qrBox.style.display = 'none';
@@ -4580,47 +4738,85 @@ function maskTokenPreview(token) {
     return `${t.slice(0, 10)}••••••${t.slice(-4)}`;
 }
 
+function parseGitHubSetupLinkText(rawInput) {
+    let text = String(rawInput || '').trim();
+    if (!text) throw new Error('Bitte zuerst einen Einrichtungslink einfügen.');
+    const markerIdx = text.indexOf('#ghsync=');
+    const encoded = markerIdx !== -1
+        ? text.slice(markerIdx + '#ghsync='.length).trim().split(/\s+/)[0]
+        : text.replace(/^ghsync=/, '').trim();
+    if (!encoded) throw new Error('Kein gültiger #ghsync=-Code gefunden.');
+
+    const parsed = JSON.parse(base64UrlToUtf8(encoded));
+    const owner = String(parsed.o || parsed.owner || '').trim();
+    const repo = String(parsed.r || parsed.repo || '').trim();
+    const branch = String(parsed.b || parsed.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH;
+    const path = String(parsed.p || parsed.path || DEFAULT_GH_PATH).trim().replace(/^\/+/, '') || DEFAULT_GH_PATH;
+    const token = String(parsed.t || parsed.token || '').trim();
+
+    if (!owner || !repo || !token) {
+        throw new Error('Unvollständige Einrichtungsdaten (Benutzer, Repo oder Token fehlt).');
+    }
+    return { owner, repo, branch, path, token };
+}
+
+async function applyPastedGitHubSetupLink() {
+    const input = document.getElementById('gh-setup-link-input');
+    const raw = input ? input.value : '';
+    try {
+        const cfgData = parseGitHubSetupLinkText(raw);
+        persistGitHubSyncConfig({
+            ...cfgData,
+            lastSyncAt: null,
+            lastSyncAction: '',
+            lastRemoteSha: null,
+            repoPrivate: null
+        });
+        loadGitHubSyncForm();
+        if (input) input.value = '';
+        showSyncToast('✅ Einrichtungslink übernommen – prüfe Verbindung ...');
+        await testGitHubConnection();
+        await syncGitHubPullMerge();
+    } catch (err) {
+        alert('Einrichtungslink konnte nicht übernommen werden:\n' + (err && err.message ? err.message : String(err)));
+    }
+}
+
 function checkGitHubSetupHashOnLoad() {
     const hash = window.location.hash || '';
     if (!hash.startsWith('#ghsync=')) return;
 
-    const encoded = hash.slice('#ghsync='.length).trim();
+    const fullSetupLink = `${window.location.origin}${window.location.pathname}${hash}`;
     // Immediately remove sensitive token fragment from URL bar / browser history
     try {
         history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch (_) {
         window.location.hash = '';
     }
-    if (!encoded) return;
 
     try {
-        const parsed = JSON.parse(base64UrlToUtf8(encoded));
-        const owner = String(parsed.o || parsed.owner || '').trim();
-        const repo = String(parsed.r || parsed.repo || '').trim();
-        const branch = String(parsed.b || parsed.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH;
-        const path = String(parsed.p || parsed.path || DEFAULT_GH_PATH).trim().replace(/^\/+/, '') || DEFAULT_GH_PATH;
-        const token = String(parsed.t || parsed.token || '').trim();
-
-        if (!owner || !repo || !token) {
-            throw new Error('Unvollständige Einrichtungsdaten.');
-        }
+        const cfgData = parseGitHubSetupLinkText(hash);
+        const iosExtra = (isIosOrIpadOs() && !isStandalonePwaMode())
+            ? ' Hinweis für iPhone/iPad: Safari und Home-Bildschirm-Apps haben getrennte Speicher – falls du die App über das Home-Icon nutzt, kopiere den Link und füge ihn dort unter „Daten & Sync“ ein.'
+            : '';
 
         showConfirm(
             'GitHub-Sync auf diesem Gerät einrichten?',
-            `Repository: ${owner}/${repo} (Branch: ${branch}, Datei: ${path}) · Token: ${maskTokenPreview(token)}. Nach Bestätigung werden die Daten direkt geladen & zusammengeführt.`,
+            `Repository: ${cfgData.owner}/${cfgData.repo} (Branch: ${cfgData.branch}, Datei: ${cfgData.path}) · Token: ${maskTokenPreview(cfgData.token)}. Nach Bestätigung werden die Daten direkt geladen & zusammengeführt.${iosExtra}`,
             async () => {
                 persistGitHubSyncConfig({
-                    owner,
-                    repo,
-                    branch,
-                    path,
-                    token,
+                    ...cfgData,
                     lastSyncAt: null,
                     lastSyncAction: '',
                     lastRemoteSha: null,
                     repoPrivate: null
                 });
                 openDataSyncModal('github');
+                // Store link temporarily in input field if in iOS Safari so user can easily copy it into Home Screen PWA
+                if (isIosOrIpadOs() && !isStandalonePwaMode()) {
+                    const outEl = document.getElementById('gh-setup-link-output');
+                    if (outEl) outEl.value = fullSetupLink;
+                }
                 await testGitHubConnection();
                 await syncGitHubPullMerge();
             }
@@ -4630,8 +4826,47 @@ function checkGitHubSetupHashOnLoad() {
     }
 }
 
+async function restoreFromIndexedDbIfNeeded() {
+    // 1. Restore GitHub Sync config if localStorage was cleared by iOS/iPadOS
+    const currentCfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(currentCfg)) {
+        const idbCfg = await idbKvGet('gh_sync_cfg');
+        if (idbCfg && idbCfg.owner && idbCfg.repo && idbCfg.token) {
+            const normalized = normalizeGhSyncConfigObj(idbCfg);
+            cachedGhSyncConfig = normalized;
+            try {
+                localStorage.setItem(STORAGE_KEY_GH_SYNC, JSON.stringify(normalized));
+            } catch (_) {}
+            loadGitHubSyncForm();
+            renderDataSyncOverview();
+        }
+    } else {
+        // Ensure existing localStorage config is mirrored into IndexedDB
+        idbKvSet('gh_sync_cfg', currentCfg).catch(() => {});
+    }
+
+    // 2. Restore game state if localStorage was wiped by iOS while IndexedDB survived
+    const hasLocalGames = Boolean(state.currentGame || (Array.isArray(state.history) && state.history.length > 0));
+    if (!hasLocalGames) {
+        const idbState = await idbKvGet('app_state');
+        if (idbState && typeof idbState === 'object' && (idbState.currentGame || (Array.isArray(idbState.history) && idbState.history.length > 0))) {
+            state = idbState;
+            normalizeStateData();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+            refreshUiAfterDataChange();
+        }
+    } else {
+        idbKvSet('app_state', JSON.parse(JSON.stringify(state))).catch(() => {});
+    }
+}
+
 function initDataAndSync() {
     updateSyncStatusDots(isGitHubSyncConfigured());
+    updateIosSyncHint();
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+    }
+    restoreFromIndexedDbIfNeeded().catch(() => {});
     checkGitHubSetupHashOnLoad();
 }
 
@@ -4954,6 +5189,13 @@ function generateQrMatrix(text) {
 
     return { version: ver, size, modules: bestGrid };
 }
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startDoppelkopfApp);
+} else {
+    startDoppelkopfApp();
+}
+window.addEventListener('load', startDoppelkopfApp);
     </script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

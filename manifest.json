@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Doppelkopf PAD – Punkte, Statistik & Sync",
   "short_name": "Doppelkopf PAD",
   "description": "Offline-fähige Doppelkopf-Punktezählung mit Spielabend-Historie, Hall of Fame, JSON-Backup und privatem GitHub-Sync.",
