@@ -502,12 +502,121 @@ th {
 
 .score-cell {
     position: relative;
+    line-height: 1.15;
 }
 
 .score-diff {
     display: block;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
+    line-height: 1.1;
+    margin-top: 1px;
+}
+
+#main-score-table thead td,
+.dokorunde-table thead td {
+    padding: 10px 10px;
+}
+#main-score-table tbody td,
+.dokorunde-table tbody td {
+    padding: 6px 10px;
+}
+#main-score-table tbody .sticky-col,
+.dokorunde-table tbody .sticky-col {
+    text-align: left;
+    padding: 6px 9px;
+    min-width: 112px;
+    vertical-align: middle;
+}
+.round-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.15;
+}
+.round-info-main {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+.round-num {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.round-game {
+    color: var(--text-main);
+}
+.round-winner {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 5px;
+    line-height: 1.25;
+}
+.round-winner.win-re {
+    background: rgba(14, 165, 233, 0.16);
+    color: #0284c7;
+}
+[data-theme="dark"] .round-winner.win-re {
+    background: rgba(56, 189, 248, 0.22);
+    color: #7dd3fc;
+}
+.round-winner.win-kontra {
+    background: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+}
+[data-theme="dark"] .round-winner.win-kontra {
+    background: rgba(251, 191, 36, 0.22);
+    color: #fde68a;
+}
+.round-bock-icon {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 1px;
+    flex-shrink: 0;
+}
+.round-info-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+.round-tag {
+    padding: 1px 4px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+.round-tag-ann {
+    background: rgba(249, 115, 22, 0.14);
+    color: #c2410c;
+}
+[data-theme="dark"] .round-tag-ann {
+    background: rgba(251, 146, 60, 0.2);
+    color: #fdba74;
+}
+.round-tag-res {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+[data-theme="dark"] .round-tag-res {
+    background: rgba(52, 211, 153, 0.2);
+    color: #6ee7b7;
+}
+.round-tag-ext {
+    background: rgba(59, 130, 246, 0.14);
+    color: #1d4ed8;
+}
+[data-theme="dark"] .round-tag-ext {
+    background: rgba(96, 165, 250, 0.2);
+    color: #93c5fd;
 }
 
 .pos { color: var(--success); }
@@ -2975,13 +3084,19 @@ function addPlayerInput() {
 }
 
 function formatRoundInfo(round, idx) {
-    let info = `<div class="text-muted" style="font-size: 10px;">${idx + 1}</div>`;
-    if (!round.gameType) return info;
+    if (!round.gameType) {
+        return `<div class="round-info"><div class="round-info-main"><span class="round-num">#${idx + 1}</span></div></div>`;
+    }
 
-    let gameStr = round.gameType === 'Solo' ? round.soloType : round.gameType;
-    info += `<div style="font-weight: bold; font-size: 13px;">${gameStr} (${round.winner})</div>`;
-    
-    let ansagen = [];
+    const gameStr = round.gameType === 'Solo' ? (round.soloType || 'Solo') : round.gameType;
+    const isRe = round.winner === 'Re';
+    const winShort = isRe ? 'Re' : 'Ko';
+    const winCls = isRe ? 'win-re' : 'win-kontra';
+    const bockHtml = round.bock
+        ? `<span class="round-bock-icon" title="Bockrunde"><svg class="icon-3d" viewBox="0 0 64 64" width="13" height="13" aria-hidden="true"><path d="M33.5 4 C33.5 4 42.5 14 43 23.5 C45.5 20.5 47.5 16.5 47.5 16.5 C53 23.5 55.5 32.5 54 41.5 C52.2 52.5 43.2 60 32 60 C20.4 60 11 51.5 10.2 40 C9.5 30 14.5 21 20 15.5 C20 15.5 20.5 21.5 23.5 24 C23 15.5 27.5 8.5 33.5 4 Z" fill="url(#flame3d-outer)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M33 17 C33 17 40 25 40 33.5 C42 31.5 43.5 28.5 43.5 28.5 C46.5 33.5 47.5 39.5 46 45 C44.4 51.5 38.8 56.5 32 56.5 C25 56.5 19.2 51.2 18.6 44 C18.1 37.5 21.5 31.5 25 28 C25 28 25.5 32 27.5 33.5 C27.2 26.5 29.8 21 33 17 Z" fill="url(#flame3d-mid)"/><path d="M32 33 C36.5 38.5 39 43.5 38.2 48 C37.5 52 35 55 32 55 C29 55 26.5 52 25.8 48 C25 43.5 27.5 38.5 32 33 Z" fill="url(#flame3d-core)"/></svg></span>`
+        : '';
+
+    const ansagen = [];
     if (round.announcements) {
         if (round.announcements.re) ansagen.push('Re');
         if (round.announcements.kontra) ansagen.push('Ko');
@@ -2991,8 +3106,8 @@ function formatRoundInfo(round, idx) {
         if (round.announcements.annU30) ansagen.push('An:u30');
         if (round.announcements.annSchwarz) ansagen.push('An:S');
     }
-    
-    let gespielt = [];
+
+    const gespielt = [];
     if (round.results) {
         if (round.results.resU90) gespielt.push('Ge:u90');
         if (round.results.resU60) gespielt.push('Ge:u60');
@@ -3000,24 +3115,29 @@ function formatRoundInfo(round, idx) {
         if (round.results.resSchwarz) gespielt.push('Ge:S');
     }
 
-    let extras = [];
+    const extras = [];
     if (round.extras) {
         if (round.extras.karlchen !== 0) extras.push(`${round.extras.karlchen}xK`);
         if (round.extras.fuchs !== 0) extras.push(`${round.extras.fuchs}xF`);
         if (round.extras.volles !== 0) extras.push(`${round.extras.volles}xV`);
     }
 
-    if (round.bock) info += '<span style="font-size: 10px; color: var(--accent);"> 🔥</span>';
-    
-    let detailLines = [];
-    if (ansagen.length > 0) detailLines.push(`<div style="color: var(--accent);">${ansagen.join(', ')}</div>`);
-    if (gespielt.length > 0) detailLines.push(`<div style="color: var(--success);">${gespielt.join(', ')}</div>`);
-    if (extras.length > 0) detailLines.push(`<div style="color: var(--primary);">${extras.join(', ')}</div>`);
+    const tags = [];
+    if (ansagen.length > 0) tags.push(`<span class="round-tag round-tag-ann">${ansagen.join(', ')}</span>`);
+    if (gespielt.length > 0) tags.push(`<span class="round-tag round-tag-res">${gespielt.join(', ')}</span>`);
+    if (extras.length > 0) tags.push(`<span class="round-tag round-tag-ext">${extras.join(' ')}</span>`);
 
-    if (detailLines.length > 0) {
-        info += `<div style="font-size: 10px; line-height: 1.1; margin-top: 2px;">${detailLines.join('')}</div>`;
-    }
-    return info;
+    const tagsHtml = tags.length > 0 ? `<div class="round-info-tags">${tags.join('')}</div>` : '';
+
+    return `<div class="round-info">`
+        + `<div class="round-info-main">`
+        + `<span class="round-num">#${idx + 1}</span>`
+        + `<span class="round-game">${escapeHtmlSafe(gameStr)}</span>`
+        + `<span class="round-winner ${winCls}" title="${escapeHtmlSafe(round.winner || '')} gewonnen">${winShort}</span>`
+        + bockHtml
+        + `</div>`
+        + tagsHtml
+        + `</div>`;
 }
 
 function cycleDealer() {
@@ -4652,7 +4772,7 @@ function renderDokorundeTab(games) {
         const detailsHtml = `
             <div id="${detailsId}" class="stats-session-details" style="display: ${isInitiallyOpen ? 'block' : 'none'};">
                 <div class="stats-table-wrapper">
-                    <table>
+                    <table class="dokorunde-table">
                         <thead>
                             <tr style="background: var(--bg-main); font-weight: 800; font-size: 16px;">
                                 ${tableHeaderCells}
