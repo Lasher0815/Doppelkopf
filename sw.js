@@ -1,5 +1,5 @@
 // Doppelkopf PAD Offline Service Worker (iOS / Android / Desktop PWA)
-const CACHE_NAME = 'doppelkopf-pwa-20261216215030';
+const CACHE_NAME = 'doppelkopf-pwa-20261216220123';
 
 const APP_SHELL = [
   './',
