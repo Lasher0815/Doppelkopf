@@ -3007,24 +3007,6 @@ function toggleSessionDetails(id) {
     }
 }
 
-function formatSessionDuration(startIso, endIso) {
-    if (!startIso) return '';
-    try {
-        const start = new Date(startIso);
-        const end = endIso ? new Date(endIso) : new Date();
-        const diffMs = Math.max(0, end - start);
-        const mins = Math.floor(diffMs / 60000);
-        const hours = Math.floor(mins / 60);
-        const remMins = mins % 60;
-        if (hours > 0) {
-            return `${hours} Std. ${remMins} Min.`;
-        }
-        return `${mins} Min.`;
-    } catch(e) {
-        return '';
-    }
-}
-
 function getAllUniquePlayerNames() {
     const namesSet = new Set(PREDEFINED_NAMES);
     if (state.history) {
@@ -3211,7 +3193,6 @@ function renderDokorundeTab(games) {
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const year = d.getFullYear();
         const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const durationStr = formatSessionDuration(game.createdAt, game.endedAt);
         const roundsCount = (game.rounds || []).length;
 
         let bockCount = 0;
@@ -3238,7 +3219,6 @@ function renderDokorundeTab(games) {
                     </div>
                     <div class="text-muted" style="font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
                         <span>🎮 ${roundsCount} Runden</span>
-                        ${durationStr ? `<span>⏱️ ${durationStr}</span>` : ''}
                         <span>🔥 ${bockCount} Bockrunden</span>
                     </div>
                 </div>
@@ -3351,7 +3331,6 @@ function renderSessionsTab(games, overrideFilter) {
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const year = d.getFullYear();
         const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const durationStr = formatSessionDuration(game.createdAt, game.endedAt);
         const roundsCount = (game.rounds || []).length;
         
         // Highlights calculation
@@ -3401,7 +3380,6 @@ function renderSessionsTab(games, overrideFilter) {
                     </div>
                     <div class="text-muted" style="font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
                         <span>🎮 ${roundsCount} Runden</span>
-                        ${durationStr ? `<span>⏱️ ${durationStr}</span>` : ''}
                         <span>👑 ${totalSolos} Solos</span>
                         <span>🔥 ${bockCount} Bockrunden</span>
                     </div>
