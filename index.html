@@ -865,23 +865,64 @@ th {
 .stats-special-grid {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 12px;
+    min-width: 0;
 }
-.stats-special-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+.stats-tab-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    max-width: 680px;
 }
-.stats-special-card h4 {
-    margin: 0 0 6px;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--text-main);
+.stats-tab-bar label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 8px;
+    font-size: 13.5px;
+    line-height: 1.2;
+    min-width: 0;
+    word-break: break-word;
+}
+@media (max-width: 600px) {
+    .stats-tab-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        max-width: 100%;
+    }
+    .stats-tab-bar label {
+        padding: 10px 6px;
+        font-size: 13px;
+    }
+    .stats-filters-bar {
+        width: 100%;
+    }
+    .stats-filter-group {
+        flex: 1;
+        min-width: 0;
+    }
+    .stats-filter-group select {
+        min-width: 0;
+        width: 100%;
+    }
+    .stats-session-header {
+        padding: 12px;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .stats-session-details {
+        padding: 12px;
+    }
+    .stats-table th,
+    .stats-table td {
+        padding: 8px 6px;
+        font-size: 12.5px;
+    }
+    .stats-modal-scroll {
+        padding: 14px !important;
+    }
 }
 .stats-special-sub {
     margin: 0 0 12px;
@@ -891,18 +932,19 @@ th {
 }
 .stats-mini-highlights {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
     margin-bottom: 12px;
 }
 .stats-mini-box {
-    background: var(--bg-main);
+    background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 3px;
+    min-width: 0;
 }
 .stats-mini-label {
     font-size: 11px;
@@ -1164,13 +1206,10 @@ th {
                         <button class="btn-secondary" onclick="openStatsModal()" title="Spieler-Statistik & Historie">
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg> Statistik
                         </button>
-                        <button class="btn-secondary" onclick="openDataSyncModal()" title="JSON-Backup & GitHub-Sync">
+                        <button class="btn-secondary" onclick="openDataSyncModal()" title="GitHub-Sync">
                             <svg viewBox="0 0 640 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle;"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg>
-                            <span>Daten & Sync</span>
+                            <span>GitHub-Sync</span>
                             <span id="setup-sync-dot" class="sync-dot" title="GitHub-Sync Status"></span>
-                        </button>
-                        <button class="btn-secondary" onclick="openMailModal()" title="Historie per Mail versenden">
-                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg> Mail
                         </button>
                         <button class="btn-secondary" onclick="toggleTheme()">
                             <svg viewBox="0 0 384 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M223.5 32C100 32 0 132.3 0 256S100 480 223.5 480c60.6 0 115.5-24.2 155.8-63.4c5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6c-96.9 0-175.5-78.8-175.5-176c0-65.8 36-123.1 89.3-153.3c6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"/></svg> Theme
@@ -1453,12 +1492,8 @@ th {
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
                             <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openDataSyncModal();">
                                 <svg viewBox="0 0 640 512" style="width: 18px; height: 18px; fill: var(--primary); flex-shrink: 0;"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg>
-                                <span>Daten, Backup & GitHub-Sync</span>
+                                <span>GitHub-Sync</span>
                                 <span id="menu-sync-dot" class="sync-dot" style="margin-left: auto;"></span>
-                            </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openMailModal();">
-                                <svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg>
-                                <span>Historie per Mail</span>
                             </button>
                             <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="toggleTheme();">
                                 <svg viewBox="0 0 384 512" style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;"><path d="M223.5 32C100 32 0 132.3 0 256S100 480 223.5 480c60.6 0 115.5-24.2 155.8-63.4c5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6c-96.9 0-175.5-78.8-175.5-176c0-65.8 36-123.1 89.3-153.3c6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"/></svg>
@@ -1552,9 +1587,8 @@ th {
                             <code>Karl</code> = Karlchen | <code>2xF</code> = 2 Füchse gefangen | <code>1xV</code> = 1 Volles
                         </div>
                         <div style="margin-top: 20px;">
-                            <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">JSON-Backup & GitHub-Sync</h4>
+                            <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">GitHub-Sync</h4>
                             <ul style="list-style: none; padding: 0;">
-                                <li><strong>💾 JSON-Sicherung:</strong> Über <em>Daten &amp; Sync</em> kannst du alle Spiele (laufende Partie + komplette Historie) als <code>.json</code>-Datei sichern und auf jedem Gerät per <em>Zusammenführen (Merge)</em> oder <em>Stand ersetzen</em> wieder einlesen.</li>
                                 <li><strong>☁️ GitHub-Sync (Privates Repo):</strong> Synchronisiert deine Daten direkt über die GitHub REST API mit einem separaten <strong>privaten</strong> GitHub-Repository (über einen Fine-Grained Personal Access Token). Beim Öffnen der App wird automatisch der aktuelle Stand geladen; beim Beenden oder Löschen eines Spielabends wird automatisch nach GitHub gespeichert (offline vorgemerkt und automatisch nachgeholt, sobald wieder Netz da ist). Per <strong>QR-Code / Einrichtungslink</strong> richtet sich der Sync beim Öffnen automatisch ein.</li>
                             </ul>
                         </div>
@@ -1573,10 +1607,10 @@ th {
                     </div>
                     <button class="close-btn" onclick="closeStatsModal()">&times;</button>
                 </div>
-                <div style="flex: 1; overflow-y: auto; padding: 20px;">
+                <div class="stats-modal-scroll" style="flex: 1; overflow-y: auto; padding: 20px;">
                     <!-- Filter and Tab Switcher -->
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
-                        <div class="segmented-control" style="max-width: 680px; flex: 1; min-width: 280px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
+                        <div class="segmented-control stats-tab-bar">
                             <input type="radio" name="stats-tab" id="tab-dokorunde" value="dokorunde" checked onchange="switchStatsTab('dokorunde')">
                             <label for="tab-dokorunde">Spielabend</label>
                             <input type="radio" name="stats-tab" id="tab-sessions" value="sessions" onchange="switchStatsTab('sessions')">
@@ -1677,56 +1711,21 @@ th {
             </div>
         </div>
 
-        <!-- Data Backup & GitHub Sync Modal -->
+        <!-- GitHub Sync Modal -->
         <div id="data-sync-modal" class="modal" style="z-index: 1500;">
             <div class="modal-overlay" onclick="closeDataSyncModal()"></div>
             <div class="modal-body stats-modal-body">
                 <div class="modal-header">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <svg viewBox="0 0 640 512" style="width: 22px; height: 22px; fill: var(--primary);"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg>
-                        <h3 style="margin: 0;">Daten, Backup &amp; GitHub-Sync</h3>
+                        <h3 style="margin: 0;">☁️ GitHub-Sync</h3>
                     </div>
                     <button class="close-btn" onclick="closeDataSyncModal()">&times;</button>
                 </div>
-                <div style="flex: 1; overflow-y: auto; padding: 20px;">
-                    <div class="segmented-control" style="max-width: 520px; margin-bottom: 18px;">
-                        <input type="radio" name="datasync-tab" id="tab-ds-backup" value="backup" checked onchange="switchDataSyncTab('backup')">
-                        <label for="tab-ds-backup">💾 JSON-Backup</label>
-                        <input type="radio" name="datasync-tab" id="tab-ds-github" value="github" onchange="switchDataSyncTab('github')">
-                        <label for="tab-ds-github">☁️ GitHub-Sync</label>
-                    </div>
-
-                    <!-- Tab 1: Local JSON Backup -->
-                    <div id="ds-backup-view">
-                        <div class="sync-card">
-                            <h4>📊 Aktueller lokaler Datenbestand</h4>
-                            <div id="ds-local-summary" class="sync-status-banner" style="margin-bottom: 0;"></div>
-                        </div>
-
-                        <div class="sync-card">
-                            <h4>💾 Sicherung als .json-Datei</h4>
-                            <p style="margin: 0 0 12px; font-size: 13px; color: var(--text-muted); line-height: 1.5;">
-                                Sichert das laufende Spiel, alle archivierten Spielabende, Runden, Punkte und gespeicherte Mail-Empfänger.
-                                <strong>Hinweis:</strong> Dein GitHub-Token wird aus Sicherheitsgründen <em>nicht</em> in die Backup-Datei exportiert.
-                            </p>
-                            <div class="sync-btn-row">
-                                <button type="button" class="btn-primary" onclick="exportBackupJson()">
-                                    💾 Stand speichern (.json)
-                                </button>
-                                <button type="button" class="btn-secondary" style="border: 1px solid var(--border);" onclick="triggerImportBackupJson()">
-                                    📂 Stand laden (.json)
-                                </button>
-                            </div>
-                            <input type="file" id="backup-json-input" accept=".json,application/json,text/plain" style="display: none;" onchange="handleBackupFileImport(event)">
-                            <p style="margin: 12px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.45;">
-                                Beim Laden kannst du wählen zwischen <strong>➕ Zusammenführen (Merge)</strong> – ergänzt neue Spielabende und aktualisiert laufende Spiele verlustfrei – und <strong>🔄 Stand ersetzen</strong>.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Tab 2: GitHub Sync (Private Data Repo) -->
-                    <div id="ds-github-view" style="display: none;">
+                <div class="stats-modal-scroll" style="flex: 1; overflow-y: auto; padding: 20px;">
+                    <div id="ds-github-view">
                         <div id="gh-status-banner" class="sync-status-banner"></div>
+                        <div id="ds-local-summary" class="sync-status-banner" style="margin-bottom: 14px;"></div>
                         <div id="gh-ios-hint" class="sync-status-banner warn" style="display: none;"></div>
 
                         <div class="sync-card" id="gh-actions-card">
@@ -1837,26 +1836,6 @@ th {
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Import Choice Modal (Merge vs Replace) -->
-        <div id="import-choice-modal" class="modal" style="z-index: 2100;">
-            <div class="modal-overlay" onclick="closeImportChoiceModal()"></div>
-            <div class="modal-body modal-confirm-body" style="max-width: 560px; left: 50%; transform: translateX(-50%); border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
-                <h3 style="margin-top: 0;">📂 Sicherung importieren</h3>
-                <div id="import-choice-summary" style="text-align: left; margin-bottom: 20px; font-size: 14px; line-height: 1.5; color: var(--text-main);"></div>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <button type="button" class="btn-primary btn-large" onclick="executePendingImport('merge')">
-                        ➕ Zusammenführen (Merge)
-                    </button>
-                    <button type="button" class="btn-secondary btn-large" style="border: 1px solid var(--border);" onclick="executePendingImport('replace')">
-                        🔄 Lokalen Stand komplett ersetzen
-                    </button>
-                    <button type="button" class="btn-secondary" onclick="closeImportChoiceModal()">
-                        Abbrechen
-                    </button>
                 </div>
             </div>
         </div>
@@ -4773,17 +4752,34 @@ function renderSpecialStatsTab(games) {
             `;
         }).join('');
 
-    container.innerHTML = `
-        <div class="stats-special-card">
-            <h4>🤝 Dream-Team &amp; 😈 Angstgegner</h4>
-            <p class="stats-special-sub">Gemeinsame Bilanz aller Partner-Duos (Normalspiel &amp; Hochzeit) sowie direkte Gegner-Bilanz (${escapeHtmlSafe(getStatsPeriodLabel(currentStatsPeriod))}).</p>
-            ${partnerSectionHtml}
-        </div>
+    const totalSolosPlayed = spec.soloTypes.reduce((acc, s) => acc + s.played, 0);
+    const totalBockEntries = spec.playersList.filter(p => p.bockRounds > 0).length;
+    const totalAnnPlayers = annPlayers.length;
 
-        <div class="stats-special-card">
-            <h4>⚖️ Re- vs. Kontra-Bilanz</h4>
-            <p class="stats-special-sub">Wie erfolgreich spielt jeder Spieler auf der Re- bzw. Kontra-Seite (Normalspiel &amp; Hochzeit)?</p>
-            ${reKoRows ? `
+    const buildSpecialAccordion = ({ id, title, subtitle, badgeText = '', bodyHtml, openByDefault = false }) => {
+        const detailsId = `special-sec-${id}`;
+        const chevronId = `chevron-${detailsId}`;
+        return `
+            <div class="stats-session-card" style="margin-bottom: 0;">
+                <div class="stats-session-header" onclick="toggleSessionDetails('${detailsId}')">
+                    <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                        <strong style="font-size: 15px;">${title}</strong>
+                        <span class="text-muted" style="font-size: 12px;">${escapeHtmlSafe(subtitle)}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                        ${badgeText ? `<span class="stats-pill" style="padding: 3px 9px; font-size: 11.5px;">${escapeHtmlSafe(badgeText)}</span>` : ''}
+                        <span id="${chevronId}" class="stats-chevron" style="transform: ${openByDefault ? 'rotate(180deg)' : 'rotate(0deg)'};">▼</span>
+                    </div>
+                </div>
+                <div id="${detailsId}" class="stats-session-details" style="display: ${openByDefault ? 'block' : 'none'};">
+                    ${bodyHtml}
+                </div>
+            </div>
+        `;
+    };
+
+    const reKoBodyHtml = reKoRows
+        ? `
             <div class="stats-table-wrapper">
                 <table class="stats-table">
                     <thead>
@@ -4798,19 +4794,11 @@ function renderSpecialStatsTab(games) {
                     </thead>
                     <tbody>${reKoRows}</tbody>
                 </table>
-            </div>` : '<p class="text-muted" style="margin: 0; font-size: 13px;">Noch keine Normalspiele im gewählten Zeitraum.</p>'}
-        </div>
+            </div>`
+        : '<p class="text-muted" style="margin: 0; font-size: 13px;">Noch keine Normalspiele im gewählten Zeitraum.</p>';
 
-        <div class="stats-special-card">
-            <h4>👑 Solo-Aufschlüsselung</h4>
-            <p class="stats-special-sub">Gespielte Solo-Arten, Erfolgsquote und erfolgreichster Solist je Typ.</p>
-            ${soloSectionHtml}
-        </div>
-
-        <div class="stats-special-card">
-            <h4>🔥 Bockrunden-Spezialist</h4>
-            <p class="stats-special-sub">Wer punktet besonders stark, wenn es doppelt zählt?</p>
-            ${bockRows ? `
+    const bockBodyHtml = bockRows
+        ? `
             <div class="stats-table-wrapper">
                 <table class="stats-table">
                     <thead>
@@ -4824,13 +4812,11 @@ function renderSpecialStatsTab(games) {
                     </thead>
                     <tbody>${bockRows}</tbody>
                 </table>
-            </div>` : '<p class="text-muted" style="margin: 0; font-size: 13px;">Noch keine Bockrunden im gewählten Zeitraum.</p>'}
-        </div>
+            </div>`
+        : '<p class="text-muted" style="margin: 0; font-size: 13px;">Noch keine Bockrunden im gewählten Zeitraum.</p>';
 
-        <div class="stats-special-card">
-            <h4>📣 Ansagen-Bilanz (Mut &amp; Zocker)</h4>
-            <p class="stats-special-sub">Auswertung aller Runden mit Re-/Kontra- oder Stufen-Ansage für die jeweils ansagende Partei.</p>
-            ${annRows ? `
+    const annBodyHtml = annRows
+        ? `
             <div class="stats-mini-highlights">
                 ${annBest ? `
                 <div class="stats-mini-box">
@@ -4858,9 +4844,51 @@ function renderSpecialStatsTab(games) {
                     </thead>
                     <tbody>${annRows}</tbody>
                 </table>
-            </div>` : '<p class="text-muted" style="margin: 0; font-size: 13px;">Noch keine Runden mit Ansagen im gewählten Zeitraum.</p>'}
-        </div>
-    `;
+            </div>`
+        : '<p class="text-muted" style="margin: 0; font-size: 13px;">Noch keine Runden mit Ansagen im gewählten Zeitraum.</p>';
+
+    container.innerHTML = [
+        buildSpecialAccordion({
+            id: 'partners',
+            title: '🤝 Dream-Team & 😈 Angstgegner',
+            subtitle: `Partner-Duos & direkte Gegner (${getStatsPeriodLabel(currentStatsPeriod)})`,
+            badgeText: dreamTeam ? `🏆 ${dreamTeam.names[0]} & ${dreamTeam.names[1]}` : '',
+            bodyHtml: partnerSectionHtml,
+            openByDefault: true
+        }),
+        buildSpecialAccordion({
+            id: 're-kontra',
+            title: '⚖️ Re- vs. Kontra-Bilanz',
+            subtitle: 'Erfolgsquote & Punkte je Partei (Normalspiel & Hochzeit)',
+            badgeText: `${spec.playersList.length} Spieler`,
+            bodyHtml: reKoBodyHtml,
+            openByDefault: false
+        }),
+        buildSpecialAccordion({
+            id: 'solos',
+            title: '👑 Solo-Aufschlüsselung',
+            subtitle: 'Gespielte Solo-Arten, Quote & bester Solist',
+            badgeText: `${totalSolosPlayed} Solos`,
+            bodyHtml: soloSectionHtml,
+            openByDefault: false
+        }),
+        buildSpecialAccordion({
+            id: 'bock',
+            title: '🔥 Bockrunden-Spezialist',
+            subtitle: 'Siege & Punkte in doppelten Bockrunden',
+            badgeText: spec.bockKing.points > 0 ? `+${spec.bockKing.points} Pkt.` : (totalBockEntries > 0 ? `${totalBockEntries} Spieler` : '0'),
+            bodyHtml: bockBodyHtml,
+            openByDefault: false
+        }),
+        buildSpecialAccordion({
+            id: 'announcements',
+            title: '📣 Ansagen-Bilanz (Mut & Zocker)',
+            subtitle: 'Durchgebrachte vs. verlorene Re-/Kontra- & Stufen-Ansagen',
+            badgeText: annBest ? `🎯 ${annBest.name}` : (totalAnnPlayers > 0 ? `${totalAnnPlayers} Spieler` : '0'),
+            bodyHtml: annBodyHtml,
+            openByDefault: false
+        })
+    ].join('');
 }
 
 function renderHallOfFameTab(games) {
@@ -5289,285 +5317,14 @@ function clearStatsHistory() {
     );
 }
 
-// --- Mail Export Logic ---
-function rememberMailRecipient(val) {
-    const trimmed = (val || '').trim();
-    state.mailRecipient = trimmed;
-    localStorage.setItem('doko_pad_mail_recipient', trimmed);
-    saveState();
-}
-
-function openMailModal() {
-    const games = getAllGamesList();
-    if (games.length === 0) {
-        alert("Es sind noch keine Spiele in der Historie vorhanden.");
-        return;
-    }
-
-    const currentRecipient = state.mailRecipient || localStorage.getItem('doko_pad_mail_recipient') || '';
-    const recipientsList = Array.isArray(state.savedRecipients) ? state.savedRecipients : [];
-    const optionsHtml = recipientsList.map(r => `<option value="${r}"></option>`).join('');
-
-    showConfirm(
-        "Historie per Mail versenden",
-        "",
-        null
-    );
-
-    const subtext = document.getElementById('confirm-subtext');
-    subtext.innerHTML = `
-        <div style="margin-top: 12px; text-align: left;">
-            <label for="mail-recipient-input" style="display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Empfänger E-Mail-Adresse:</label>
-            <input type="email" id="mail-recipient-input" list="mail-recipients-datalist" class="pad-input" style="width: 100%;" placeholder="name@beispiel.de" value="${currentRecipient}" oninput="rememberMailRecipient(this.value)">
-            <datalist id="mail-recipients-datalist">${optionsHtml}</datalist>
-            <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px; margin-bottom: 16px;">
-                Die komplette Historie (Spielabend, Statistik Spielabend, Rangliste & Rekorde) wird als HTML-Datei erstellt und für den Versand vorbereitet.
-            </p>
-            <button type="button" class="btn-primary btn-large" style="width: 100%;" onclick="sendHistoryMail()">
-                <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg>
-                HTML-Historie senden
-            </button>
-        </div>
-    `;
-    document.getElementById('confirm-ok-btn').style.display = 'none';
-}
-
-function generateHistoryHtmlDocument() {
-    const games = getAllGamesList();
-    const kasseCfg = getKasseConfig();
-    // Render all four views into the DOM containers so we can extract their up-to-date HTML
-    renderDokorundeTab(games);
-    renderSessionsTab(games, 'ALL');
-    renderHallOfFameTab(games);
-    renderSpecialStatsTab(games);
-
-    const dokorundeContainer = document.getElementById('stats-dokorunde-list');
-    const sessionsContainer = document.getElementById('stats-sessions-list');
-    const badgesContainer = document.getElementById('stats-badges-container');
-    const seasonChartContainer = document.getElementById('stats-season-chart-container');
-    const halloffameTbody = document.getElementById('stats-halloffame-tbody');
-    const specialContainer = document.getElementById('stats-special-content');
-
-    const dokorundeClone = dokorundeContainer ? dokorundeContainer.cloneNode(true) : document.createElement('div');
-    dokorundeClone.querySelectorAll('.stats-delete-icon-btn').forEach(btn => btn.remove());
-    dokorundeClone.querySelectorAll('.stats-session-details').forEach(el => { el.style.display = 'block'; });
-
-    // Clone sessions HTML and remove delete buttons & expand all cards
-    const sessionsClone = sessionsContainer ? sessionsContainer.cloneNode(true) : document.createElement('div');
-    sessionsClone.querySelectorAll('.stats-delete-icon-btn, .stats-delete-row-btn').forEach(btn => btn.remove());
-    sessionsClone.querySelectorAll('.stats-session-details').forEach(el => { el.style.display = 'block'; });
-
-    const seasonChartClone = seasonChartContainer ? seasonChartContainer.cloneNode(true) : document.createElement('div');
-    seasonChartClone.querySelectorAll('.stats-chart-mode-btns').forEach(el => el.remove());
-
-    const badgesHtml = badgesContainer ? badgesContainer.innerHTML : '';
-    const seasonChartHtml = seasonChartClone.innerHTML || '';
-    const halloffameRowsHtml = halloffameTbody ? halloffameTbody.innerHTML : '';
-    const specialHtml = specialContainer ? specialContainer.innerHTML : '';
-
-    // Restore current active tab view
-    renderStats();
-
-    const styleEl = document.querySelector('style');
-    const appCss = styleEl ? styleEl.innerHTML : '';
-    const nowStr = new Date().toLocaleString('de-DE');
-
-    return `<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doppelkopf PAD - Komplette Historie (${nowStr})</title>
-    <style>
-${appCss}
-body { padding: 24px; height: auto; }
-.export-container { max-width: 1120px; margin: 0 auto; }
-.export-section { margin-bottom: 36px; }
-.export-section h2 { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 16px; }
-    </style>
-</head>
-<body>
-    <div class="export-container">
-        <div class="header" style="margin-bottom: 24px;">
-            <h1>Doppelkopf PAD – Historie & Statistik</h1>
-            <span class="text-muted">Stand: ${nowStr}</span>
-        </div>
-
-        <div class="export-section">
-            <h2>🃏 Spielabend (Spielverlauf)</h2>
-            <div>${dokorundeClone.innerHTML}</div>
-        </div>
-
-        <div class="export-section">
-            <h2>📅 Statistik Spielabend</h2>
-            <div>${sessionsClone.innerHTML}</div>
-        </div>
-
-        <div class="export-section">
-            <h2>🏆 Rangliste & Rekorde</h2>
-            <div class="stats-badges-grid">${badgesHtml}</div>
-            <div>${seasonChartHtml}</div>
-            <div class="stats-table-wrapper">
-                <table class="stats-table">
-                    <thead>
-                        <tr>
-                            <th>Rang</th>
-                            <th>Spieler</th>
-                            <th>Abende</th>
-                            <th>Tagessiege</th>
-                            <th>Punkte</th>
-                            ${kasseCfg.enabled ? '<th>💰 Bilanz</th>' : ''}
-                            <th>Ø / Abend</th>
-                            <th>Ø / Rd.</th>
-                            <th>Spiele (G / V)</th>
-                            <th>Siegquote</th>
-                            <th>Solo (G / V)</th>
-                            <th>Beste / Tiefste</th>
-                            <th>Form</th>
-                            <th>🦊 Füchse</th>
-                            <th>🃏 Karlchen</th>
-                            <th>💎 Volles</th>
-                        </tr>
-                    </thead>
-                    <tbody>${halloffameRowsHtml}</tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="export-section">
-            <h2>🎯 Doppelkopf-Spezialstatistiken</h2>
-            <div class="stats-special-grid">${specialHtml}</div>
-        </div>
-    </div>
-    <script>
-    function toggleSessionDetails(id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        var isHidden = (el.style.display === 'none');
-        el.style.display = isHidden ? 'block' : 'none';
-        var chevron = document.getElementById('chevron-' + id);
-        if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-    }
-    function toggleChartSeriesHighlight(chartId, seriesIdx) {
-        var card = document.getElementById(chartId);
-        if (!card) return;
-        var prev = card.getAttribute('data-active-series');
-        var next = (prev !== null && prev !== '' && Number(prev) === Number(seriesIdx)) ? '' : String(seriesIdx);
-        card.setAttribute('data-active-series', next);
-        card.querySelectorAll('.chart-series-group').forEach(function(grp) {
-            grp.classList.toggle('dimmed', next !== '' && grp.getAttribute('data-series-idx') !== next);
-        });
-        card.querySelectorAll('.stats-legend-pill').forEach(function(pill) {
-            var idx = pill.getAttribute('data-series-idx');
-            pill.classList.toggle('dimmed', next !== '' && idx !== next);
-            pill.classList.toggle('highlighted', next !== '' && idx === next);
-        });
-    }
-    <\/script>
-</body>
-</html>`;
-}
-
-async function sendHistoryMail() {
-    const input = document.getElementById('mail-recipient-input');
-    const recipient = input ? input.value.trim() : '';
-    if (!recipient || !recipient.includes('@')) {
-        alert("Bitte eine gültige E-Mail-Adresse eingeben!");
-        return;
-    }
-
-    state.mailRecipient = recipient;
-    localStorage.setItem('doko_pad_mail_recipient', recipient);
-    if (!Array.isArray(state.savedRecipients)) state.savedRecipients = [];
-    if (!state.savedRecipients.includes(recipient)) {
-        state.savedRecipients.push(recipient);
-    }
-    saveState();
-
-    const dateStr = new Date().toISOString().slice(0, 10);
-    const fileName = `doppelkopf_historie_${dateStr}.html`;
-    const subject = `Doppelkopf Historie (${dateStr})`;
-    const htmlContent = generateHistoryHtmlDocument();
-    const bodyText = `Hallo,\n\nanbei die komplette Doppelkopf-Historie als HTML-Datei (${fileName}).`;
-
-    closeConfirmModal();
-
-    // 1. Android App Native Bridge (attaches HTML file via FileProvider + Intent.EXTRA_STREAM)
-    if (window.AndroidBridge && typeof window.AndroidBridge.sendHistoryEmail === 'function') {
-        window.AndroidBridge.sendHistoryEmail(recipient, subject, htmlContent, fileName);
-        return;
-    }
-
-    // 2. Local Backend (attaches HTML file automatically via thunderbird / xdg-email --attach)
-    const apiUrls = ['http://localhost:8000/api/send-history-mail', '/api/send-history-mail'];
-    for (const apiUrl of apiUrls) {
-        try {
-            const resp = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    recipient: recipient,
-                    subject: subject,
-                    html_content: htmlContent,
-                    file_name: fileName
-                })
-            });
-            if (resp.ok) {
-                return;
-            }
-        } catch (_) {
-            // Backend not reachable, try next method
-        }
-    }
-
-    // 3. Web Share API Level 2 with file attachment (Mobile browsers)
-    try {
-        const htmlFile = new File([htmlContent], fileName, { type: 'text/html' });
-        if (navigator.canShare && navigator.canShare({ files: [htmlFile] })) {
-            await navigator.share({
-                title: subject,
-                text: `${bodyText}\nEmpfänger: ${recipient}`,
-                files: [htmlFile]
-            });
-            return;
-        }
-    } catch (_) {
-        // Fallback below
-    }
-
-    // 4. Pure browser fallback (browsers block file attachments in mailto: links for security reasons):
-    // Copy formatted HTML to clipboard, download the HTML file, and open mail client
-    try {
-        if (navigator.clipboard && window.ClipboardItem) {
-            const htmlBlob = new Blob([htmlContent], { type: 'text/html' });
-            const textBlob = new Blob([bodyText], { type: 'text/plain' });
-            await navigator.clipboard.write([new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })]);
-        }
-    } catch (_) {}
-
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-    const fallbackBody = `${bodyText}\n\n(Hinweis: Da Browser aus Sicherheitsgründen keine lokalen Dateianhänge über mailto:-Links erlauben, wurde die Datei "${fileName}" im Download-Ordner gespeichert und die Historie zusätzlich in die Zwischenablage kopiert – einfach per Strg+V hier einfügen oder Datei anhängen.)`;
-    window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fallbackBody)}`;
-}
-
 // =========================================================================
-// JSON-BACKUP, MERGE-LOGIK, GITHUB-SYNC (PRIVATES REPO) & OFFLINE-QR-CODE
+// MERGE-LOGIK, GITHUB-SYNC (PRIVATES REPO) & OFFLINE-QR-CODE
 // =========================================================================
 
 const STORAGE_KEY_GH_SYNC = 'doko_pad_github_sync_v1';
 const DEFAULT_GH_BRANCH = 'main';
 const DEFAULT_GH_PATH = 'doppelkopf_pad_data.json';
 
-let pendingImportBackup = null;
 let toastTimer = null;
 let ghSyncBusy = false;
 
@@ -5908,123 +5665,15 @@ function hasMergeStatsChanges(stats) {
     );
 }
 
-function exportBackupJson() {
-    const payload = buildBackupPayload();
-    const jsonStr = JSON.stringify(payload, null, 2);
-    const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10);
-    const fileName = `doppelkopf_pad_backup_${dateStr}.json`;
-
-    if (window.AndroidBridge && typeof window.AndroidBridge.saveFileToDevice === 'function') {
-        window.AndroidBridge.saveFileToDevice(jsonStr, fileName, 'application/json');
-        showSyncToast(`💾 Speicherdialog für "${fileName}" geöffnet`);
-        return;
-    }
-
-    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-    showSyncToast(`💾 Sicherung "${fileName}" gespeichert`);
-}
-
-function triggerImportBackupJson() {
-    const input = document.getElementById('backup-json-input');
-    if (!input) return;
-    input.value = '';
-    input.click();
-}
-
-function handleBackupFileImport(event) {
-    const file = event && event.target && event.target.files ? event.target.files[0] : null;
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-        try {
-            const parsed = parseAndValidateBackup(String(reader.result || ''));
-            openImportChoiceModal(parsed, file.name);
-        } catch (err) {
-            alert('Fehler beim Laden der Sicherung:\n' + (err && err.message ? err.message : String(err)));
-        }
-    };
-    reader.onerror = () => {
-        alert('Die Datei konnte nicht gelesen werden.');
-    };
-    reader.readAsText(file, 'utf-8');
-}
-
-function openImportChoiceModal(parsedBackup, sourceLabel = 'JSON-Datei') {
-    pendingImportBackup = parsedBackup;
-    const summaryEl = document.getElementById('import-choice-summary');
-    const histCount = (parsedBackup.history || []).length;
-    const curRounds = getGameRoundCount(parsedBackup.currentGame);
-    const exportedLabel = parsedBackup.exportedAt
-        ? new Date(parsedBackup.exportedAt).toLocaleString('de-DE')
-        : 'unbekannt';
-
-    summaryEl.innerHTML = `
-        <div class="sync-status-banner" style="margin-bottom: 0;">
-            <div><strong>Quelle:</strong> ${escapeHtmlSafe(sourceLabel)}</div>
-            <div><strong>Exportiert am:</strong> ${escapeHtmlSafe(exportedLabel)}</div>
-            <div><strong>Archivierte Spielabende:</strong> ${histCount}</div>
-            <div><strong>Laufendes Spiel:</strong> ${parsedBackup.currentGame ? `Ja (${curRounds} Runden)` : 'Keins'}</div>
-        </div>
-    `;
-    document.getElementById('import-choice-modal').classList.add('active');
-}
-
-function closeImportChoiceModal() {
-    pendingImportBackup = null;
-    document.getElementById('import-choice-modal').classList.remove('active');
-}
-
-function executePendingImport(mode) {
-    if (!pendingImportBackup) return;
-    const backup = pendingImportBackup;
-    closeImportChoiceModal();
-
-    if (mode === 'merge') {
-        const stats = mergeBackupIntoState(backup);
-        showSyncToast(`➕ Zusammengeführt: ${formatMergeSummaryText(stats)}`, 4500);
-    } else if (mode === 'replace') {
-        replaceStateWithBackup(backup);
-        showSyncToast('🔄 Lokaler Stand vollständig aus Sicherung geladen', 4000);
-    }
-}
-
-// --- Modal Navigation & Overview ---
-function openDataSyncModal(initialTab = 'backup') {
+// --- GitHub-Sync Modal Navigation & Overview ---
+function openDataSyncModal() {
     loadGitHubSyncForm();
     renderDataSyncOverview();
-    switchDataSyncTab(initialTab);
     document.getElementById('data-sync-modal').classList.add('active');
 }
 
 function closeDataSyncModal() {
     document.getElementById('data-sync-modal').classList.remove('active');
-}
-
-function switchDataSyncTab(tab) {
-    const backupView = document.getElementById('ds-backup-view');
-    const githubView = document.getElementById('ds-github-view');
-    const rBackup = document.getElementById('tab-ds-backup');
-    const rGithub = document.getElementById('tab-ds-github');
-    if (tab === 'github') {
-        if (backupView) backupView.style.display = 'none';
-        if (githubView) githubView.style.display = 'block';
-        if (rGithub) rGithub.checked = true;
-    } else {
-        if (backupView) backupView.style.display = 'block';
-        if (githubView) githubView.style.display = 'none';
-        if (rBackup) rBackup.checked = true;
-    }
-    renderDataSyncOverview();
 }
 
 function renderDataSyncOverview() {
