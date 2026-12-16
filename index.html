@@ -130,6 +130,72 @@ body, html {
     gap: 16px;
 }
 
+.player-autocomplete-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-width: 0;
+}
+
+.player-autocomplete-wrap .pad-input {
+    width: 100%;
+}
+
+.player-suggest-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--card-bg);
+    border: 1.5px solid var(--primary);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    z-index: 400;
+    max-height: 230px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: none;
+    padding: 4px;
+}
+
+.player-suggest-menu.open {
+    display: block;
+}
+
+.player-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-main);
+    user-select: none;
+    transition: background-color 0.12s ease;
+}
+
+.player-suggest-item:hover,
+.player-suggest-item.active {
+    background: rgba(41, 121, 255, 0.14);
+}
+
+.player-suggest-name mark {
+    background: rgba(41, 121, 255, 0.22);
+    color: inherit;
+    font-weight: 800;
+    border-radius: 3px;
+    padding: 0 1px;
+}
+
+.player-suggest-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
 .player-num {
     width: 32px;
     height: 32px;
@@ -859,19 +925,27 @@ th {
                     <div id="player-setup-list">
                         <div class="player-input-row">
                             <span class="player-num">1</span>
-                            <input type="text" class="pad-input player-name-input" list="player-names-list" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            <div class="player-autocomplete-wrap">
+                                <input type="text" class="pad-input player-name-input" autocomplete="off" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            </div>
                         </div>
                         <div class="player-input-row">
                             <span class="player-num">2</span>
-                            <input type="text" class="pad-input player-name-input" list="player-names-list" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            <div class="player-autocomplete-wrap">
+                                <input type="text" class="pad-input player-name-input" autocomplete="off" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            </div>
                         </div>
                         <div class="player-input-row">
                             <span class="player-num">3</span>
-                            <input type="text" class="pad-input player-name-input" list="player-names-list" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            <div class="player-autocomplete-wrap">
+                                <input type="text" class="pad-input player-name-input" autocomplete="off" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            </div>
                         </div>
                         <div class="player-input-row">
                             <span class="player-num">4</span>
-                            <input type="text" class="pad-input player-name-input" list="player-names-list" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            <div class="player-autocomplete-wrap">
+                                <input type="text" class="pad-input player-name-input" autocomplete="off" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+                            </div>
                         </div>
                     </div>
                     <datalist id="player-names-list"></datalist>
@@ -1545,20 +1619,252 @@ function startDoppelkopfApp() {
     initDataAndSync();
 }
 
+function getKnownPlayerEntries() {
+    const map = new Map();
+    const upsert = (rawName, playedGameId = null, gameTs = 0) => {
+        const clean = String(rawName || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!map.has(key)) {
+            map.set(key, { name: clean, gameIds: new Set(), lastPlayedMs: 0 });
+        }
+        const entry = map.get(key);
+        if (playedGameId !== null) {
+            entry.gameIds.add(String(playedGameId));
+            if (gameTs > entry.lastPlayedMs) {
+                entry.lastPlayedMs = gameTs;
+                entry.name = clean;
+            }
+        }
+    };
+
+    const collectGame = (game, fallbackId) => {
+        if (!game || typeof game !== 'object') return;
+        const gid = game.id ? String(game.id) : String(fallbackId);
+        const ts = Date.parse(game.endedAt || game.createdAt || '') || 0;
+        const hasRounds = Array.isArray(game.rounds) && game.rounds.length > 0;
+        (game.players || []).forEach(p => {
+            if (p && p.name) upsert(p.name, hasRounds ? gid : null, ts);
+        });
+        if (hasRounds) {
+            game.rounds.forEach(r => {
+                if (!r || typeof r !== 'object') return;
+                (r.winners || []).forEach(n => upsert(n, gid, ts));
+                (r.losers || []).forEach(n => upsert(n, gid, ts));
+                if (r.soloPlayer) upsert(r.soloPlayer, gid, ts);
+            });
+        }
+    };
+
+    if (Array.isArray(state.history)) {
+        state.history.forEach((g, idx) => collectGame(g, `hist_${idx}`));
+    }
+    if (state.currentGame) {
+        collectGame(state.currentGame, 'live');
+    }
+    (PREDEFINED_NAMES || []).forEach(n => upsert(n, null, 0));
+
+    return Array.from(map.values()).map(entry => ({
+        name: entry.name,
+        gamesCount: entry.gameIds.size,
+        lastPlayedMs: entry.lastPlayedMs
+    }));
+}
+
+function getFilteredPlayerSuggestions(query, excludeLowerSet = new Set()) {
+    const q = String(query || '').trim().toLowerCase();
+    const entries = getKnownPlayerEntries().filter(entry => {
+        const low = entry.name.toLowerCase();
+        if (excludeLowerSet.has(low)) return false;
+        if (!q) return true;
+        return low.includes(q);
+    });
+
+    entries.sort((a, b) => {
+        if (q) {
+            const aStarts = a.name.toLowerCase().startsWith(q) ? 1 : 0;
+            const bStarts = b.name.toLowerCase().startsWith(q) ? 1 : 0;
+            if (aStarts !== bStarts) return bStarts - aStarts;
+        }
+        if (a.gamesCount !== b.gamesCount) return b.gamesCount - a.gamesCount;
+        if (a.lastPlayedMs !== b.lastPlayedMs) return b.lastPlayedMs - a.lastPlayedMs;
+        return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+    });
+
+    return entries;
+}
+
+function highlightMatchHtml(name, query) {
+    const safeName = escapeHtmlSafe(name);
+    const q = String(query || '').trim();
+    if (!q) return safeName;
+    const idx = name.toLowerCase().indexOf(q.toLowerCase());
+    if (idx === -1) return safeName;
+    const before = escapeHtmlSafe(name.slice(0, idx));
+    const match = escapeHtmlSafe(name.slice(idx, idx + q.length));
+    const after = escapeHtmlSafe(name.slice(idx + q.length));
+    return `${before}<mark>${match}</mark>${after}`;
+}
+
+function closeAllPlayerSuggestMenus(exceptMenu = null) {
+    document.querySelectorAll('.player-suggest-menu.open').forEach(menu => {
+        if (menu !== exceptMenu) {
+            menu.classList.remove('open');
+        }
+    });
+}
+
+function bindPlayerAutocompleteInput(inputEl, { excludeOtherSelector = '.player-name-input', excludeNamesFn = null } = {}) {
+    if (!inputEl || inputEl.__dokoAutocompleteBound) return;
+    inputEl.__dokoAutocompleteBound = true;
+
+    let wrap = inputEl.parentElement;
+    if (!wrap || !wrap.classList || !wrap.classList.contains('player-autocomplete-wrap')) {
+        wrap = document.createElement('div');
+        wrap.className = 'player-autocomplete-wrap';
+        if (inputEl.parentElement && typeof inputEl.parentElement.insertBefore === 'function') {
+            inputEl.parentElement.insertBefore(wrap, inputEl);
+            wrap.appendChild(inputEl);
+        }
+    }
+
+    let menu = wrap.querySelector ? wrap.querySelector('.player-suggest-menu') : null;
+    if (!menu) {
+        menu = document.createElement('div');
+        menu.className = 'player-suggest-menu';
+        menu.setAttribute('role', 'listbox');
+        wrap.appendChild(menu);
+    }
+
+    let activeIdx = -1;
+    let currentItems = [];
+
+    const getExcludedLowerSet = () => {
+        const set = new Set();
+        if (excludeOtherSelector) {
+            document.querySelectorAll(excludeOtherSelector).forEach(other => {
+                if (other === inputEl) return;
+                const val = String(other.value || '').trim().toLowerCase();
+                if (val) set.add(val);
+            });
+        }
+        if (typeof excludeNamesFn === 'function') {
+            (excludeNamesFn() || []).forEach(n => {
+                const v = String(n || '').trim().toLowerCase();
+                if (v) set.add(v);
+            });
+        }
+        return set;
+    };
+
+    const closeMenu = () => {
+        menu.classList.remove('open');
+        activeIdx = -1;
+    };
+
+    const selectName = (name) => {
+        inputEl.value = name;
+        closeMenu();
+        updatePlayerOptions();
+    };
+
+    const updateActiveHighlight = () => {
+        const rows = menu.querySelectorAll ? menu.querySelectorAll('.player-suggest-item') : [];
+        rows.forEach((row, idx) => {
+            row.classList.toggle('active', idx === activeIdx);
+        });
+    };
+
+    const renderMenu = () => {
+        const query = String(inputEl.value || '').trim();
+        const excluded = getExcludedLowerSet();
+        currentItems = getFilteredPlayerSuggestions(query, excluded);
+
+        // Falls exakter einziger Treffer bereits vollständig eingetippt ist -> Menü schließen
+        if (currentItems.length === 0 || (currentItems.length === 1 && currentItems[0].name.toLowerCase() === query.toLowerCase())) {
+            closeMenu();
+            return;
+        }
+
+        activeIdx = query ? 0 : -1;
+        menu.innerHTML = '';
+        currentItems.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'player-suggest-item' + (idx === activeIdx ? ' active' : '');
+            row.setAttribute('role', 'option');
+            const metaLabel = item.gamesCount > 0
+                ? `${item.gamesCount} ${item.gamesCount === 1 ? 'Abend' : 'Abende'}`
+                : 'Bekannt';
+            row.innerHTML = `
+                <span class="player-suggest-name">${highlightMatchHtml(item.name, query)}</span>
+                <span class="player-suggest-meta">${metaLabel}</span>
+            `;
+            row.addEventListener('mousedown', (ev) => {
+                if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+            });
+            row.addEventListener('click', (ev) => {
+                if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+                selectName(item.name);
+            });
+            menu.appendChild(row);
+        });
+
+        closeAllPlayerSuggestMenus(menu);
+        menu.classList.add('open');
+    };
+
+    inputEl.addEventListener('focus', renderMenu);
+    inputEl.addEventListener('click', renderMenu);
+    inputEl.addEventListener('input', renderMenu);
+    inputEl.addEventListener('blur', () => {
+        setTimeout(closeMenu, 140);
+    });
+    inputEl.addEventListener('keydown', (e) => {
+        if (!menu.classList.contains('open') || currentItems.length === 0) return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % currentItems.length;
+            updateActiveHighlight();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIdx = activeIdx <= 0 ? currentItems.length - 1 : activeIdx - 1;
+            updateActiveHighlight();
+        } else if (e.key === 'Enter' && activeIdx >= 0 && currentItems[activeIdx]) {
+            e.preventDefault();
+            selectName(currentItems[activeIdx].name);
+        } else if (e.key === 'Escape') {
+            closeMenu();
+        }
+    });
+}
+
+function initSetupPlayerAutocompletes() {
+    document.querySelectorAll('.player-name-input').forEach(inp => {
+        bindPlayerAutocompleteInput(inp, { excludeOtherSelector: '.player-name-input' });
+    });
+    if (!window.__dokoAutocompleteDocClickBound) {
+        window.__dokoAutocompleteDocClickBound = true;
+        document.addEventListener('click', (e) => {
+            if (!e || !e.target || typeof e.target.closest !== 'function' || !e.target.closest('.player-autocomplete-wrap')) {
+                closeAllPlayerSuggestMenus();
+            }
+        });
+    }
+}
+
 function updatePlayerOptions() {
+    initSetupPlayerAutocompletes();
     const inputs = document.querySelectorAll('.player-name-input');
-    const selectedValues = Array.from(inputs).map(i => i.value.trim()).filter(v => v !== "");
-    
+    const selectedLower = new Set(Array.from(inputs).map(i => String(i.value || '').trim().toLowerCase()).filter(Boolean));
+
     const datalist = document.getElementById('player-names-list');
     if (!datalist) return;
     datalist.innerHTML = '';
-    
-    PREDEFINED_NAMES.forEach(name => {
-        if (!selectedValues.includes(name)) {
-            const option = document.createElement('option');
-            option.value = name;
-            datalist.appendChild(option);
-        }
+
+    getFilteredPlayerSuggestions('', selectedLower).forEach(entry => {
+        const option = document.createElement('option');
+        option.value = entry.name;
+        datalist.appendChild(option);
     });
 }
 
@@ -1757,6 +2063,12 @@ function initGame() {
         archivedOldGame = true;
     }
 
+    names.forEach(name => {
+        if (!PREDEFINED_NAMES.some(n => n.toLowerCase() === name.toLowerCase())) {
+            PREDEFINED_NAMES.push(name);
+        }
+    });
+
     state.currentGame = {
         id: Date.now().toString(),
         players: names.map(name => ({ name, score: 0, isActive: true })),
@@ -1785,7 +2097,9 @@ function addPlayerInput() {
     row.className = 'player-input-row';
     row.innerHTML = `
         <span class="player-num">${count}</span>
-        <input type="text" class="pad-input player-name-input" list="player-names-list" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+        <div class="player-autocomplete-wrap">
+            <input type="text" class="pad-input player-name-input" autocomplete="off" placeholder="Name wählen oder eingeben" oninput="updatePlayerOptions()">
+        </div>
     `;
     list.appendChild(row);
     updatePlayerOptions();
@@ -1912,11 +2226,20 @@ function openAddPlayerModal() {
         <div style="margin-top: 16px;">
             ${inactiveHtml}
             <h4 style="margin-bottom: 12px; text-align: left;">Neuen Spieler anlegen:</h4>
-            <input type="text" id="new-player-name-input" class="confirm-input pad-input" style="width: 100%;" placeholder="Name eingeben">
+            <div class="player-autocomplete-wrap">
+                <input type="text" id="new-player-name-input" class="confirm-input pad-input" autocomplete="off" style="width: 100%;" placeholder="Name wählen oder eingeben">
+            </div>
             <button class="btn-primary btn-large" style="margin-top: 16px; width: 100%;" onclick="addPlayerToGame()">Hinzufügen</button>
         </div>
     `;
     document.getElementById('confirm-ok-btn').style.display = 'none';
+    const newPlayerInp = document.getElementById('new-player-name-input');
+    if (newPlayerInp) {
+        bindPlayerAutocompleteInput(newPlayerInp, {
+            excludeOtherSelector: null,
+            excludeNamesFn: () => (state.currentGame?.players || []).map(p => p.name)
+        });
+    }
 }
 
 function reactivatePlayer(idx) {
@@ -1946,6 +2269,9 @@ function addPlayerToGame() {
         return;
     }
     
+    if (!PREDEFINED_NAMES.some(n => n.toLowerCase() === name.toLowerCase())) {
+        PREDEFINED_NAMES.push(name);
+    }
     state.currentGame.players.push({
         name: name,
         score: 0,
@@ -3393,6 +3719,7 @@ function confirmFinishGame() {
             state.currentGame = null;
             saveState();
             showView('setup');
+            updatePlayerOptions();
             openStatsModal();
             triggerAutoPushIfEnabled('Spielende');
         }
