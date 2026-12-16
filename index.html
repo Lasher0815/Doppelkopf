@@ -612,6 +612,84 @@ th {
     background: var(--success);
     box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.25);
 }
+.sync-dot.pending {
+    background: #ff9800;
+    box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.3);
+}
+.offline-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 152, 0, 0.16);
+    color: #b45309;
+    border: 1px solid rgba(255, 152, 0, 0.45);
+    white-space: nowrap;
+}
+[data-theme="dark"] .offline-pill {
+    background: rgba(255, 152, 0, 0.2);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.45);
+}
+.pending-sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    background: rgba(255, 152, 0, 0.14);
+    border-bottom: 1px solid rgba(255, 152, 0, 0.45);
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 600;
+}
+[data-theme="dark"] .pending-sync-bar {
+    background: rgba(255, 152, 0, 0.16);
+    color: #fde68a;
+    border-bottom-color: rgba(251, 191, 36, 0.4);
+}
+.sync-toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+}
+.sync-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-main);
+    cursor: pointer;
+    user-select: none;
+}
+.sync-toggle-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.stats-delete-icon-btn {
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+    color: var(--danger) !important;
+    border: 1px solid rgba(244, 67, 54, 0.28) !important;
+    background: rgba(244, 67, 54, 0.06) !important;
+    border-radius: 8px !important;
+    line-height: 1.2 !important;
+}
+.stats-delete-icon-btn:hover {
+    background: rgba(244, 67, 54, 0.16) !important;
+}
 .sync-card {
     background: var(--card-bg);
     border: 1px solid var(--border);
@@ -744,13 +822,22 @@ th {
 </head>
 <body>
     <div id="app">
+        <!-- Pending Offline Sync Bar (analog ReiseClient) -->
+        <div id="pending-sync-bar" class="pending-sync-bar" style="display: none;">
+            <span id="pending-sync-text">📤 Lokale Änderungen warten auf Upload nach GitHub</span>
+            <button type="button" class="btn-primary" id="btn-pending-sync-now" style="padding: 6px 12px; font-size: 12.5px;" onclick="flushPendingGitHubPush({ manual: true })">⬆️ Jetzt synchronisieren</button>
+        </div>
+
         <!-- Main Content Area -->
         <main id="main-content">
             
             <!-- Setup View -->
             <section id="setup-view" class="view">
                 <div class="header" style="flex-wrap: wrap; gap: 12px;">
-                    <h1>Neues Spiel</h1>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <h1>Neues Spiel</h1>
+                        <span id="setup-offline-badge" class="offline-pill" style="display: none;" title="Keine Internetverbindung – Änderungen bleiben lokal gespeichert">📡 Offline</span>
+                    </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button class="btn-secondary" onclick="openStatsModal()" title="Spieler-Statistik & Historie">
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg> Statistik
@@ -831,7 +918,8 @@ th {
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle;"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg>
                         </button>
                     </div>
-                    <div style="display: flex; align-items: center; flex-shrink: 0;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                        <span id="board-offline-badge" class="offline-pill" style="display: none;" title="Keine Internetverbindung – Änderungen bleiben lokal gespeichert">📡 Offline</span>
                         <button class="btn-secondary" onclick="openBoardMenuModal()" title="Menü & Spielverwaltung">
                             <svg viewBox="0 0 448 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle;"><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg>
                         </button>
@@ -1137,7 +1225,7 @@ th {
                             <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">JSON-Backup & GitHub-Sync</h4>
                             <ul style="list-style: none; padding: 0;">
                                 <li><strong>💾 JSON-Sicherung:</strong> Über <em>Daten &amp; Sync</em> kannst du alle Spiele (laufende Partie + komplette Historie) als <code>.json</code>-Datei sichern und auf jedem Gerät per <em>Zusammenführen (Merge)</em> oder <em>Stand ersetzen</em> wieder einlesen.</li>
-                                <li><strong>☁️ GitHub-Sync (Privates Repo):</strong> Synchronisiert deine Daten direkt über die GitHub REST API mit einem separaten <strong>privaten</strong> GitHub-Repository (über einen Fine-Grained Personal Access Token). Per lokal erzeugtem <strong>QR-Code / Einrichtungslink</strong> richtest du den Sync in Sekunden auf weiteren Handys ein.</li>
+                                <li><strong>☁️ GitHub-Sync (Privates Repo):</strong> Synchronisiert deine Daten direkt über die GitHub REST API mit einem separaten <strong>privaten</strong> GitHub-Repository (über einen Fine-Grained Personal Access Token). Beim Öffnen der App wird automatisch der aktuelle Stand geladen; beim Beenden oder Löschen eines Spielabends wird automatisch nach GitHub gespeichert (offline vorgemerkt und automatisch nachgeholt, sobald wieder Netz da ist). Per <strong>QR-Code / Einrichtungslink</strong> richtet sich der Sync beim Öffnen automatisch ein.</li>
                             </ul>
                         </div>
                     </section>
@@ -1278,9 +1366,19 @@ th {
                         <div id="gh-ios-hint" class="sync-status-banner warn" style="display: none;"></div>
 
                         <div class="sync-card" id="gh-actions-card">
-                            <h4>🔄 Synchronisation (Pull / Merge / Push)</h4>
+                            <h4>🔄 Synchronisation (Auto-Sync &amp; Manuell)</h4>
+                            <div class="sync-toggle-list">
+                                <label class="sync-toggle-row" for="gh-auto-pull">
+                                    <input type="checkbox" id="gh-auto-pull" checked onchange="saveGitHubAutoSyncPrefs()">
+                                    <span><strong>Beim App-Start automatisch laden</strong> (stilles Pull &amp; Merge)</span>
+                                </label>
+                                <label class="sync-toggle-row" for="gh-auto-push">
+                                    <input type="checkbox" id="gh-auto-push" checked onchange="saveGitHubAutoSyncPrefs()">
+                                    <span><strong>Beim Spielende &amp; Löschen automatisch speichern</strong> (Merge &amp; Push, offline vorgemerkt)</span>
+                                </label>
+                            </div>
                             <p style="margin: 0 0 10px; font-size: 13px; color: var(--text-muted); line-height: 1.45;">
-                                Empfohlener Ablauf: <strong>Merge &amp; Push</strong> holt zuerst den neuesten Stand aus dem privaten Daten-Repo, führt ihn lokal zusammen und lädt das kombinierte Ergebnis sicher hoch.
+                                Empfohlener Ablauf bei manuellem Sync: <strong>Merge &amp; Push</strong> holt zuerst den neuesten Stand aus dem privaten Daten-Repo, führt ihn lokal zusammen und lädt das kombinierte Ergebnis sicher hoch.
                             </p>
                             <div class="sync-btn-row">
                                 <button type="button" class="btn-primary" id="btn-gh-pull-merge" onclick="confirmGitHubPullMerge()" title="Lädt den Stand von GitHub und führt ihn verlustfrei mit den lokalen Daten zusammen (verändert GitHub nicht)">
@@ -1341,7 +1439,7 @@ th {
                         <div class="sync-card">
                             <h4>🔗 Einrichtungslink direkt in dieser App übernehmen (ideal für iPhone / iPad Home-Bildschirm)</h4>
                             <p style="margin: 0 0 10px; font-size: 12.5px; color: var(--text-muted); line-height: 1.45;">
-                                Da iPhone &amp; iPad den Speicher zwischen <strong>Safari</strong> und einer <strong>Home-Bildschirm-App</strong> strikt trennen, kannst du einen kopierten Einrichtungslink (<code>...#ghsync=...</code>) hier direkt in der Home-Bildschirm-App einfügen – dauerhaft gespeichert in <code>localStorage</code> &amp; <code>IndexedDB</code>.
+                                Beim Öffnen eines Einrichtungslinks (<code>...#ghsync=...</code>) richtet sich GitHub-Sync automatisch ein und speichert die Zugangsdaten dauerhaft. Auf iPhone &amp; iPad trennt iOS den Speicher zwischen <strong>Safari</strong> und der <strong>Home-Bildschirm-App</strong> – füge den Link hier direkt ein, die Einrichtung startet dann automatisch.
                             </p>
                             <div class="token-input-wrap">
                                 <input type="text" id="gh-setup-link-input" class="pad-input" style="padding: 10px 12px; font-size: 14px;" placeholder="https://...#ghsync=... hier einfügen" autocomplete="off" autocapitalize="none" spellcheck="false">
@@ -1409,6 +1507,7 @@ let PREDEFINED_NAMES = ["Anni", "Ralph", "Ralf", "Tom", "Alex", "Jörg"];
 let state = {
     currentGame: null,
     history: [],
+    deletedGameIds: {},
     theme: 'light',
     mailRecipient: '',
     savedRecipients: []
@@ -1468,6 +1567,7 @@ function loadState() {
     if (data) {
         state = JSON.parse(data);
         if (!state.history) state.history = [];
+        if (!state.deletedGameIds || typeof state.deletedGameIds !== 'object' || Array.isArray(state.deletedGameIds)) state.deletedGameIds = {};
         if (!state.savedRecipients) state.savedRecipients = [];
         if (!state.mailRecipient) {
             state.mailRecipient = localStorage.getItem('doko_pad_mail_recipient') || '';
@@ -1651,8 +1751,10 @@ function initGame() {
         return;
     }
 
+    let archivedOldGame = false;
     if (state.currentGame && state.currentGame.rounds && state.currentGame.rounds.length > 0) {
         archiveCurrentGame();
+        archivedOldGame = true;
     }
 
     state.currentGame = {
@@ -1667,6 +1769,9 @@ function initGame() {
     saveState();
     renderBoard();
     showView('board');
+    if (archivedOldGame) {
+        triggerAutoPushIfEnabled('Spielende');
+    }
 }
 
 function addPlayerInput() {
@@ -2796,8 +2901,9 @@ function renderDokorundeTab(games) {
                         <span>🔥 ${bockCount} Bockrunden</span>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
                     ${headerRightHtml}
+                    <button type="button" class="btn-secondary stats-delete-icon-btn" title="Spielabend löschen" onclick="event.stopPropagation(); deleteGameFromHistory('${escapeHtmlSafe(game.id)}')">🗑️</button>
                     <span id="${chevronId}" class="stats-chevron" style="transform: ${isInitiallyOpen ? 'rotate(180deg)' : 'rotate(0deg)'};">▼</span>
                 </div>
             </div>
@@ -2959,8 +3065,9 @@ function renderSessionsTab(games, overrideFilter) {
                         <span>🔥 ${bockCount} Bockrunden</span>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
                     ${headerRightHtml}
+                    <button type="button" class="btn-secondary stats-delete-icon-btn" title="Spielabend löschen" onclick="event.stopPropagation(); deleteGameFromHistory('${escapeHtmlSafe(game.id)}')">🗑️</button>
                     <span id="${chevronId}" class="stats-chevron" style="transform: ${isInitiallyOpen ? 'rotate(180deg)' : 'rotate(0deg)'};">▼</span>
                 </div>
             </div>
@@ -3272,25 +3379,42 @@ function confirmFinishGame() {
         alert("Das aktuelle Spiel hat noch keine Runden.");
         return;
     }
+    const cfg = getGitHubSyncConfig();
+    const ghNote = (isGitHubSyncConfigured(cfg) && cfg.autoPushOnFinish)
+        ? (navigator.onLine === false
+            ? " Da du offline bist, wird der Spielstand lokal gesichert und automatisch zu GitHub hochgeladen, sobald wieder Netz besteht."
+            : " Der Spielstand wird anschließend automatisch mit GitHub synchronisiert.")
+        : "";
     showConfirm(
         "Spiel beenden & speichern?",
-        "Das Spiel wird in der Historie archiviert und die Gesamtstatistik geöffnet.",
+        `Das Spiel wird in der Historie archiviert und die Gesamtstatistik geöffnet.${ghNote}`,
         () => {
             archiveCurrentGame();
             state.currentGame = null;
             saveState();
             showView('setup');
             openStatsModal();
+            triggerAutoPushIfEnabled('Spielende');
         }
     );
 }
 
 function deleteGameFromHistory(gameId) {
+    const cfg = getGitHubSyncConfig();
+    const ghNote = (isGitHubSyncConfigured(cfg) && cfg.autoPushOnFinish)
+        ? (navigator.onLine === false
+            ? " Die Löschung wird vorgemerkt und automatisch nach GitHub übertragen, sobald wieder Internet besteht."
+            : " Die Löschung wird automatisch nach GitHub synchronisiert, damit der Spielabend auf keinem Gerät wieder auftaucht.")
+        : "";
     showConfirm(
         "Diesen Spielabend löschen?",
-        "Nur dieser ausgewählte Spielabend wird aus der Statistik entfernt. Alle anderen Spielabende bleiben erhalten.",
+        `Nur dieser ausgewählte Spielabend wird aus der Statistik entfernt. Alle anderen Spielabende bleiben erhalten.${ghNote}`,
         () => {
             const targetId = String(gameId);
+            if (!state.deletedGameIds || typeof state.deletedGameIds !== 'object' || Array.isArray(state.deletedGameIds)) {
+                state.deletedGameIds = {};
+            }
+            state.deletedGameIds[targetId] = new Date().toISOString();
             if (Array.isArray(state.history)) {
                 const idx = state.history.findIndex(g => String(g.id) === targetId);
                 if (idx !== -1) {
@@ -3305,6 +3429,9 @@ function deleteGameFromHistory(gameId) {
             saveState();
             updateStatsPlayerFilter();
             renderStats();
+            renderDataSyncOverview();
+            showSyncToast('🗑️ Spielabend gelöscht');
+            triggerAutoPushIfEnabled('Spielabend gelöscht');
         }
     );
 }
@@ -3314,13 +3441,28 @@ function clearStatsHistory() {
         alert("Die Historie ist bereits leer.");
         return;
     }
+    const cfg = getGitHubSyncConfig();
+    const ghNote = (isGitHubSyncConfigured(cfg) && cfg.autoPushOnFinish)
+        ? " Die Löschung wird automatisch mit GitHub synchronisiert."
+        : "";
     showConfirm(
         "Historie komplett leeren?",
-        "Alle archivierten Spiele werden unwiderruflich gelöscht. Laufende Spiele bleiben unberührt.",
+        `Alle archivierten Spiele werden unwiderruflich gelöscht. Laufende Spiele bleiben unberührt.${ghNote}`,
         () => {
+            if (!state.deletedGameIds || typeof state.deletedGameIds !== 'object' || Array.isArray(state.deletedGameIds)) {
+                state.deletedGameIds = {};
+            }
+            const nowIso = new Date().toISOString();
+            (state.history || []).forEach(g => {
+                if (g && g.id) state.deletedGameIds[String(g.id)] = nowIso;
+            });
             state.history = [];
             saveState();
+            updateStatsPlayerFilter();
             renderStats();
+            renderDataSyncOverview();
+            showSyncToast('🗑️ Historie geleert');
+            triggerAutoPushIfEnabled('Historie geleert');
         }
     );
 }
@@ -3590,8 +3732,20 @@ function escapeHtmlSafe(str) {
         .replace(/"/g, '&quot;');
 }
 
+function normalizeDeletedGameIdsMap(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.entries(raw).forEach(([id, ts]) => {
+        const key = String(id || '').trim();
+        if (!key) return;
+        out[key] = typeof ts === 'string' && ts.trim() ? ts.trim() : new Date().toISOString();
+    });
+    return out;
+}
+
 function normalizeStateData() {
     if (!Array.isArray(state.history)) state.history = [];
+    state.deletedGameIds = normalizeDeletedGameIdsMap(state.deletedGameIds);
     if (!Array.isArray(state.savedRecipients)) state.savedRecipients = [];
     if (typeof state.mailRecipient !== 'string') state.mailRecipient = '';
     if (state.theme !== 'dark' && state.theme !== 'light') state.theme = 'light';
@@ -3656,10 +3810,11 @@ function buildBackupPayload() {
     normalizeStateData();
     return {
         app: 'DoppelkopfPAD',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         currentGame: state.currentGame ? JSON.parse(JSON.stringify(state.currentGame)) : null,
         history: JSON.parse(JSON.stringify(state.history || [])),
+        deletedGameIds: { ...(state.deletedGameIds || {}) },
         theme: state.theme || 'light',
         mailRecipient: state.mailRecipient || '',
         savedRecipients: Array.isArray(state.savedRecipients) ? [...state.savedRecipients] : []
@@ -3691,6 +3846,7 @@ function parseAndValidateBackup(rawInput) {
         exportedAt: parsed.exportedAt || null,
         currentGame: hasCurrentGame ? JSON.parse(JSON.stringify(parsed.currentGame)) : null,
         history: hasHistory ? JSON.parse(JSON.stringify(parsed.history)).filter(g => g && typeof g === 'object') : [],
+        deletedGameIds: normalizeDeletedGameIdsMap(parsed.deletedGameIds),
         theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : null,
         mailRecipient: typeof parsed.mailRecipient === 'string' ? parsed.mailRecipient : '',
         savedRecipients: Array.isArray(parsed.savedRecipients) ? parsed.savedRecipients.filter(r => typeof r === 'string' && r.trim()) : []
@@ -3731,21 +3887,43 @@ function mergeBackupIntoState(rawBackup) {
     const stats = {
         addedHistory: 0,
         updatedHistory: 0,
+        deletedHistory: 0,
         currentGameUpdated: false,
+        deletedCurrentGame: false,
         archivedConflictGame: false
     };
+
+    // 0. Merge Tombstones (gelöschte Spielabende) von lokal & Remote
+    const mergedDeleted = { ...normalizeDeletedGameIdsMap(state.deletedGameIds) };
+    Object.entries(backup.deletedGameIds || {}).forEach(([id, ts]) => {
+        const prevTs = mergedDeleted[id];
+        if (!prevTs || (Date.parse(ts) || 0) > (Date.parse(prevTs) || 0)) {
+            mergedDeleted[id] = ts;
+        }
+    });
+    state.deletedGameIds = mergedDeleted;
 
     const historyMap = new Map();
     (state.history || []).forEach(g => {
         const gid = String(g.id);
         g.id = gid;
+        if (mergedDeleted[gid]) {
+            stats.deletedHistory++;
+            return;
+        }
         historyMap.set(gid, g);
     });
 
-    // 1. Merge archived history games by ID
+    if (state.currentGame && mergedDeleted[String(state.currentGame.id)]) {
+        state.currentGame = null;
+        stats.deletedCurrentGame = true;
+    }
+
+    // 1. Merge archived history games by ID (ignorieren, falls per Tombstone gelöscht)
     (backup.history || []).forEach((g, idx) => {
         const copy = JSON.parse(JSON.stringify(g));
         copy.id = copy.id ? String(copy.id) : `imp_${idx}_${Date.now()}`;
+        if (mergedDeleted[copy.id]) return;
         const existing = historyMap.get(copy.id);
         if (!existing) {
             historyMap.set(copy.id, copy);
@@ -3760,38 +3938,39 @@ function mergeBackupIntoState(rawBackup) {
     if (backup.currentGame) {
         const inc = JSON.parse(JSON.stringify(backup.currentGame));
         inc.id = inc.id ? String(inc.id) : String(Date.now());
-
-        const archivedSame = historyMap.get(inc.id);
-        if (archivedSame && !isIncomingGameNewer(inc, archivedSame)) {
-            // Game is already archived locally/remotely with same or more rounds
-        } else if (!state.currentGame) {
-            if (archivedSame) historyMap.delete(inc.id);
-            state.currentGame = inc;
-            stats.currentGameUpdated = true;
-        } else if (String(state.currentGame.id) === inc.id) {
-            if (isIncomingGameNewer(inc, state.currentGame)) {
-                state.currentGame = inc;
-                stats.currentGameUpdated = true;
-            }
-        } else {
-            // Two different active games -> keep newer active, archive older if it has rounds
-            if (isIncomingGameNewer(inc, state.currentGame)) {
-                if (getGameRoundCount(state.currentGame) > 0) {
-                    const archivedOld = JSON.parse(JSON.stringify(state.currentGame));
-                    if (!archivedOld.endedAt) archivedOld.endedAt = new Date().toISOString();
-                    historyMap.set(String(archivedOld.id), archivedOld);
-                    stats.archivedConflictGame = true;
-                }
+        if (!mergedDeleted[inc.id]) {
+            const archivedSame = historyMap.get(inc.id);
+            if (archivedSame && !isIncomingGameNewer(inc, archivedSame)) {
+                // Game is already archived locally/remotely with same or more rounds
+            } else if (!state.currentGame) {
                 if (archivedSame) historyMap.delete(inc.id);
                 state.currentGame = inc;
                 stats.currentGameUpdated = true;
-            } else if (getGameRoundCount(inc) > 0) {
-                const archivedInc = JSON.parse(JSON.stringify(inc));
-                if (!archivedInc.endedAt) archivedInc.endedAt = new Date().toISOString();
-                if (!historyMap.has(archivedInc.id) || isIncomingGameNewer(archivedInc, historyMap.get(archivedInc.id))) {
-                    historyMap.set(archivedInc.id, archivedInc);
-                    stats.addedHistory++;
-                    stats.archivedConflictGame = true;
+            } else if (String(state.currentGame.id) === inc.id) {
+                if (isIncomingGameNewer(inc, state.currentGame)) {
+                    state.currentGame = inc;
+                    stats.currentGameUpdated = true;
+                }
+            } else {
+                // Two different active games -> keep newer active, archive older if it has rounds
+                if (isIncomingGameNewer(inc, state.currentGame)) {
+                    if (getGameRoundCount(state.currentGame) > 0) {
+                        const archivedOld = JSON.parse(JSON.stringify(state.currentGame));
+                        if (!archivedOld.endedAt) archivedOld.endedAt = new Date().toISOString();
+                        historyMap.set(String(archivedOld.id), archivedOld);
+                        stats.archivedConflictGame = true;
+                    }
+                    if (archivedSame) historyMap.delete(inc.id);
+                    state.currentGame = inc;
+                    stats.currentGameUpdated = true;
+                } else if (getGameRoundCount(inc) > 0) {
+                    const archivedInc = JSON.parse(JSON.stringify(inc));
+                    if (!archivedInc.endedAt) archivedInc.endedAt = new Date().toISOString();
+                    if (!historyMap.has(archivedInc.id) || isIncomingGameNewer(archivedInc, historyMap.get(archivedInc.id))) {
+                        historyMap.set(archivedInc.id, archivedInc);
+                        stats.addedHistory++;
+                        stats.archivedConflictGame = true;
+                    }
                 }
             }
         }
@@ -3837,6 +4016,7 @@ function replaceStateWithBackup(rawBackup) {
     const backup = parseAndValidateBackup(rawBackup);
     state.currentGame = backup.currentGame ? JSON.parse(JSON.stringify(backup.currentGame)) : null;
     state.history = JSON.parse(JSON.stringify(backup.history || []));
+    state.deletedGameIds = { ...(backup.deletedGameIds || {}) };
     state.mailRecipient = backup.mailRecipient || state.mailRecipient || '';
     state.savedRecipients = Array.isArray(backup.savedRecipients) ? [...backup.savedRecipients] : [];
     normalizeStateData();
@@ -3848,9 +4028,23 @@ function formatMergeSummaryText(stats) {
     const parts = [];
     if (stats.addedHistory > 0) parts.push(`+${stats.addedHistory} neue Spielabend(e)`);
     if (stats.updatedHistory > 0) parts.push(`${stats.updatedHistory} aktualisiert`);
+    if (stats.deletedHistory > 0) parts.push(`${stats.deletedHistory} gelöschte entfernt`);
     if (stats.currentGameUpdated) parts.push('laufendes Spiel aktualisiert');
+    if (stats.deletedCurrentGame) parts.push('gelöschtes laufendes Spiel entfernt');
     if (stats.archivedConflictGame) parts.push('abweichendes laufendes Spiel in Historie gesichert');
     return parts.length > 0 ? parts.join(', ') : 'Bereits alles auf dem neuesten Stand (keine neuen Einträge)';
+}
+
+function hasMergeStatsChanges(stats) {
+    if (!stats) return false;
+    return Boolean(
+        stats.addedHistory > 0 ||
+        stats.updatedHistory > 0 ||
+        stats.deletedHistory > 0 ||
+        stats.currentGameUpdated ||
+        stats.deletedCurrentGame ||
+        stats.archivedConflictGame
+    );
 }
 
 function exportBackupJson() {
@@ -3987,11 +4181,16 @@ function renderDataSyncOverview() {
 
     const cfg = getGitHubSyncConfig();
     const configured = isGitHubSyncConfigured(cfg);
-    updateSyncStatusDots(configured);
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    updateSyncStatusDots(configured, cfg.pendingPush);
+    updateOfflineAndPendingUi();
 
     const statusBanner = document.getElementById('gh-status-banner');
     if (statusBanner) {
-        statusBanner.className = 'sync-status-banner ' + (configured ? (cfg.repoPrivate === false ? 'warn' : 'ok') : '');
+        const bannerClass = !configured
+            ? ''
+            : ((cfg.repoPrivate === false || cfg.pendingPush || isOffline) ? 'warn' : 'ok');
+        statusBanner.className = 'sync-status-banner ' + bannerClass;
         if (!configured) {
             statusBanner.innerHTML = '<strong>⚪ GitHub-Sync noch nicht eingerichtet.</strong><br>Trage unten dein privates Daten-Repo und deinen Fine-Grained Token ein oder öffne einen Einrichtungslink / QR-Code.';
         } else {
@@ -4001,9 +4200,17 @@ function renderDataSyncOverview() {
             const privWarn = cfg.repoPrivate === false
                 ? '<div style="margin-top: 6px; color: var(--danger); font-weight: 700;">⚠️ Warnung: Dieses Repo wurde als PUBLIC erkannt! Bitte auf GitHub auf Private umstellen.</div>'
                 : (cfg.repoPrivate === true ? ' <span style="font-size: 11px; opacity: 0.85;">(🔒 Privat bestätigt)</span>' : '');
+            const pendingNote = cfg.pendingPush
+                ? `<div style="margin-top: 6px; font-weight: 700;">📤 Ausstehender Upload vorgemerkt${cfg.pendingPushReason ? ` (${escapeHtmlSafe(cfg.pendingPushReason)})` : ''} – wird automatisch bei Empfang hochgeladen.</div>`
+                : '';
+            const offlineNote = isOffline
+                ? '<div style="margin-top: 6px; font-weight: 700;">📡 Aktuell offline – alle Spielstände sind lokal sicher gespeichert.</div>'
+                : '';
             statusBanner.innerHTML = `
                 <div><strong>🟢 Verbunden mit:</strong> <code>${escapeHtmlSafe(cfg.owner)}/${escapeHtmlSafe(cfg.repo)}</code> (${escapeHtmlSafe(cfg.branch)} / <code>${escapeHtmlSafe(cfg.path)}</code>)${privWarn}</div>
                 <div style="margin-top: 4px; font-size: 12px;"><strong>Letzter Sync:</strong> ${lastText}</div>
+                ${pendingNote}
+                ${offlineNote}
             `;
         }
     }
@@ -4017,13 +4224,46 @@ function renderDataSyncOverview() {
     });
 }
 
-function updateSyncStatusDots(configured) {
+function updateSyncStatusDots(configured, hasPending = false) {
     ['setup-sync-dot', 'menu-sync-dot'].forEach(id => {
         const dot = document.getElementById(id);
         if (!dot) return;
-        dot.classList.toggle('connected', Boolean(configured));
-        dot.title = configured ? 'GitHub-Sync eingerichtet' : 'GitHub-Sync nicht eingerichtet';
+        dot.classList.toggle('connected', Boolean(configured) && !hasPending);
+        dot.classList.toggle('pending', Boolean(configured) && Boolean(hasPending));
+        dot.title = !configured
+            ? 'GitHub-Sync nicht eingerichtet'
+            : (hasPending ? 'GitHub-Sync: Ausstehender Upload (wartet auf Netz)' : 'GitHub-Sync eingerichtet');
     });
+}
+
+function updateOfflineAndPendingUi() {
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    ['setup-offline-badge', 'board-offline-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isOffline ? 'inline-flex' : 'none';
+    });
+
+    const cfg = getGitHubSyncConfig();
+    const configured = isGitHubSyncConfigured(cfg);
+    const bar = document.getElementById('pending-sync-bar');
+    const txt = document.getElementById('pending-sync-text');
+    const btn = document.getElementById('btn-pending-sync-now');
+
+    if (bar) {
+        const showBar = configured && Boolean(cfg.pendingPush);
+        bar.style.display = showBar ? 'flex' : 'none';
+        if (showBar && txt) {
+            const reasonSuffix = cfg.pendingPushReason ? ` (${cfg.pendingPushReason})` : '';
+            txt.textContent = isOffline
+                ? `📡 Offline – Spielstand${reasonSuffix} lokal gesichert. Upload erfolgt automatisch bei Empfang.`
+                : `📤 Ausstehende Änderungen${reasonSuffix} bereit für Upload nach GitHub`;
+        }
+        if (btn) {
+            btn.disabled = ghSyncBusy || isOffline;
+            btn.style.opacity = (ghSyncBusy || isOffline) ? '0.6' : '1';
+            btn.textContent = ghSyncBusy ? '⏳ Synchronisiere ...' : '⬆️ Jetzt synchronisieren';
+        }
+    }
 }
 
 // --- IndexedDB Mirror (zuverlässige Persistenz für iOS / iPadOS Home-Bildschirm PWAs) ---
@@ -4135,7 +4375,22 @@ function updateIosSyncHint() {
 // --- GitHub Sync Config Storage (strictly separate from game backup!) ---
 function normalizeGhSyncConfigObj(parsed) {
     if (!parsed || typeof parsed !== 'object') {
-        return { owner: '', repo: '', branch: DEFAULT_GH_BRANCH, path: DEFAULT_GH_PATH, token: '', lastSyncAt: null, lastSyncAction: '', lastRemoteSha: null, repoPrivate: null };
+        return {
+            owner: '',
+            repo: '',
+            branch: DEFAULT_GH_BRANCH,
+            path: DEFAULT_GH_PATH,
+            token: '',
+            lastSyncAt: null,
+            lastSyncAction: '',
+            lastRemoteSha: null,
+            repoPrivate: null,
+            autoPullOnLoad: true,
+            autoPushOnFinish: true,
+            pendingPush: false,
+            pendingPushReason: '',
+            pendingPushAt: null
+        };
     }
     return {
         owner: (parsed.owner || '').trim(),
@@ -4146,7 +4401,12 @@ function normalizeGhSyncConfigObj(parsed) {
         lastSyncAt: parsed.lastSyncAt || null,
         lastSyncAction: parsed.lastSyncAction || '',
         lastRemoteSha: parsed.lastRemoteSha || null,
-        repoPrivate: typeof parsed.repoPrivate === 'boolean' ? parsed.repoPrivate : null
+        repoPrivate: typeof parsed.repoPrivate === 'boolean' ? parsed.repoPrivate : null,
+        autoPullOnLoad: parsed.autoPullOnLoad !== false,
+        autoPushOnFinish: parsed.autoPushOnFinish !== false,
+        pendingPush: Boolean(parsed.pendingPush),
+        pendingPushReason: typeof parsed.pendingPushReason === 'string' ? parsed.pendingPushReason : '',
+        pendingPushAt: parsed.pendingPushAt || null
     };
 }
 
@@ -4190,12 +4450,25 @@ function isGitHubSyncConfigured(cfg = getGitHubSyncConfig()) {
 function loadGitHubSyncForm() {
     const cfg = getGitHubSyncConfig();
     const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
     setVal('gh-owner', cfg.owner);
     setVal('gh-repo', cfg.repo);
     setVal('gh-branch', cfg.branch || DEFAULT_GH_BRANCH);
     setVal('gh-path', cfg.path || DEFAULT_GH_PATH);
     setVal('gh-token', cfg.token);
+    setChk('gh-auto-pull', cfg.autoPullOnLoad !== false);
+    setChk('gh-auto-push', cfg.autoPushOnFinish !== false);
     updateIosSyncHint();
+}
+
+function saveGitHubAutoSyncPrefs() {
+    const cfg = getGitHubSyncConfig();
+    const pullEl = document.getElementById('gh-auto-pull');
+    const pushEl = document.getElementById('gh-auto-push');
+    if (pullEl) cfg.autoPullOnLoad = Boolean(pullEl.checked);
+    if (pushEl) cfg.autoPushOnFinish = Boolean(pushEl.checked);
+    persistGitHubSyncConfig(cfg);
+    showSyncToast('✅ Auto-Sync-Einstellungen gespeichert', 2200);
 }
 
 function autoSaveGitHubSyncDraft() {
@@ -4208,6 +4481,8 @@ function autoSaveGitHubSyncDraft() {
 function readGitHubSyncForm() {
     const existing = getGitHubSyncConfig();
     const getVal = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    const pullEl = document.getElementById('gh-auto-pull');
+    const pushEl = document.getElementById('gh-auto-push');
     const owner = getVal('gh-owner');
     const repo = getVal('gh-repo');
     const branch = getVal('gh-branch') || DEFAULT_GH_BRANCH;
@@ -4221,6 +4496,8 @@ function readGitHubSyncForm() {
         branch,
         path,
         token,
+        autoPullOnLoad: pullEl ? Boolean(pullEl.checked) : existing.autoPullOnLoad,
+        autoPushOnFinish: pushEl ? Boolean(pushEl.checked) : existing.autoPushOnFinish,
         repoPrivate: changedTarget ? null : existing.repoPrivate
     };
 }
@@ -4322,21 +4599,52 @@ function encodeRepoPath(path) {
 }
 
 async function githubApiRequest(endpoint, options = {}, cfg = getGitHubSyncConfig()) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const offErr = new Error('Keine Internetverbindung (Offline)');
+        offErr.isOffline = true;
+        throw offErr;
+    }
     const url = `https://api.github.com${endpoint}`;
+    const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 10000;
+    const fetchOptions = { ...options };
+    delete fetchOptions.timeoutMs;
+
     const headers = {
         'Authorization': `Bearer ${cfg.token}`,
         'Accept': 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        ...(options.headers || {})
+        ...(fetchOptions.headers || {})
     };
-    if (options.body && !headers['Content-Type']) {
+    if (fetchOptions.body && !headers['Content-Type']) {
         headers['Content-Type'] = 'application/json';
     }
-    const resp = await fetch(url, {
-        ...options,
-        headers,
-        cache: 'no-store'
-    });
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer = null;
+    if (controller) {
+        timer = setTimeout(() => controller.abort(), timeoutMs);
+    }
+    let resp;
+    try {
+        resp = await fetch(url, {
+            ...fetchOptions,
+            headers,
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined
+        });
+    } catch (fetchErr) {
+        if (fetchErr && fetchErr.name === 'AbortError') {
+            const tErr = new Error('Zeitüberschreitung (schlechte Verbindung / Offline)');
+            tErr.isTimeout = true;
+            tErr.isOffline = true;
+            throw tErr;
+        }
+        const netErr = new Error(fetchErr && fetchErr.message ? `Netzwerkfehler (${fetchErr.message})` : 'Netzwerkfehler (Offline)');
+        netErr.isOffline = true;
+        throw netErr;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
     let data = null;
     try {
         data = await resp.json();
@@ -4389,11 +4697,16 @@ async function githubPutRemoteData(cfg, payload, sha, commitMessage) {
     }, cfg);
 }
 
-async function testGitHubConnection() {
-    const cfg = readGitHubSyncForm();
+async function testGitHubConnection({ silentToast = false, cfgOverride = null } = {}) {
+    const cfg = cfgOverride ? normalizeGhSyncConfigObj(cfgOverride) : readGitHubSyncForm();
     if (!cfg.owner || !cfg.repo || !cfg.token) {
-        alert('Bitte zuerst GitHub-Benutzer, Privates Daten-Repo und Fine-Grained Token eintragen.');
-        return;
+        if (!silentToast) alert('Bitte zuerst GitHub-Benutzer, Privates Daten-Repo und Fine-Grained Token eintragen.');
+        return false;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setGitHubActionLog('📡 Offline – Verbindungstest erst mit Internetverbindung möglich.', false);
+        if (!silentToast) showSyncToast('📡 Offline – Verbindungstest erst mit Netz möglich');
+        return false;
     }
     persistGitHubSyncConfig(cfg);
     setGitHubSyncBusy(true, '🔍 Prüfe Verbindung zum GitHub-Repository ...');
@@ -4420,9 +4733,14 @@ async function testGitHubConnection() {
             ? `Datendatei gefunden (${remote.data.history.length} Spielabende${remote.data.currentGame ? ', + laufendes Spiel' : ''}).`
             : `Datendatei "${cfg.path}" existiert noch nicht und wird beim ersten Push automatisch angelegt.`;
         setGitHubActionLog(`✅ Verbindung erfolgreich! ${privacyLabel} · ${fileLabel}`, !cfg.repoPrivate);
-        showSyncToast(cfg.repoPrivate ? '✅ Verbindung zum privaten Repo erfolgreich!' : '⚠️ Verbunden – aber Repo ist noch PUBLIC!', 4500);
+        if (!silentToast || !cfg.repoPrivate) {
+            showSyncToast(cfg.repoPrivate ? '✅ Verbindung zum privaten Repo erfolgreich!' : '⚠️ Verbunden – aber Repo ist noch PUBLIC!', 4500);
+        }
+        return true;
     } catch (err) {
         setGitHubActionLog(`❌ Verbindung fehlgeschlagen: ${err.message}`, true);
+        if (!silentToast) showSyncToast(`❌ Verbindung fehlgeschlagen: ${err.message}`, 4500);
+        return false;
     } finally {
         setGitHubSyncBusy(false);
     }
@@ -4444,12 +4762,9 @@ function confirmGitHubPullMerge() {
             </div>
             <ul style="margin: 0 0 10px; padding-left: 18px;">
                 <li style="margin-bottom: 6px;"><strong>Laden &amp; Zusammenführen:</strong> Holt den aktuellen Stand von GitHub und ergänzt fehlende Spielabende auf diesem Gerät.</li>
-                <li style="margin-bottom: 6px;"><strong>Kein Datenverlust:</strong> Bei gleichen Spielen gewinnt automatisch der Stand mit <strong>mehr Runden</strong> (bzw. neuerem Zeitstempel). Ein auf GitHub beendetes Spiel wird lokal ebenfalls abgeschlossen.</li>
+                <li style="margin-bottom: 6px;"><strong>Kein Datenverlust &amp; Lösch-Sync:</strong> Bei gleichen Spielen gewinnt automatisch der Stand mit <strong>mehr Runden</strong> (bzw. neuerem Zeitstempel). Auf GitHub gelöschte Spielabende werden ebenfalls entfernt.</li>
                 <li><strong>GitHub bleibt unverändert:</strong> Es werden hierbei keine Daten hochgeladen.</li>
             </ul>
-            <div style="font-size: 12px; color: var(--text-muted);">
-                Hinweis: Wenn auf GitHub Spiele oder Runden bewusst gelöscht wurden, nutze stattdessen <em>„Remote komplett übernehmen“</em>.
-            </div>
         </div>
     `;
     showRichConfirm(
@@ -4460,31 +4775,51 @@ function confirmGitHubPullMerge() {
     );
 }
 
-async function syncGitHubPullMerge() {
+async function syncGitHubPullMerge({ silent = false, auto = false } = {}) {
     const cfg = getGitHubSyncConfig();
     if (!isGitHubSyncConfigured(cfg)) {
-        alert('Bitte zuerst GitHub-Sync konfigurieren.');
-        return;
+        if (!silent) alert('Bitte zuerst GitHub-Sync konfigurieren.');
+        return false;
     }
-    setGitHubSyncBusy(true, '⬇️ Lade Daten aus dem privaten GitHub-Repo ...');
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (!silent) showSyncToast('📡 Offline – Abruf erst mit Internetverbindung möglich.');
+        return false;
+    }
+    if (ghSyncBusy) return false;
+
+    setGitHubSyncBusy(true, auto ? '⬇️ Prüfe automatisch auf neuen GitHub-Stand ...' : '⬇️ Lade Daten aus dem privaten GitHub-Repo ...');
+    let ok = false;
     try {
         const remote = await githubGetRemoteData(cfg);
         if (!remote.exists) {
             setGitHubActionLog(`ℹ️ Noch keine Datei "${cfg.path}" im Repo vorhanden. Nutze "Merge & Push" für den ersten Upload.`, false);
-            return;
+            return false;
         }
         const stats = mergeBackupIntoState(remote.data);
-        cfg.lastSyncAt = new Date().toISOString();
-        cfg.lastSyncAction = 'Pull & Merge';
-        cfg.lastRemoteSha = remote.sha;
-        persistGitHubSyncConfig(cfg);
+        const latestCfg = getGitHubSyncConfig();
+        latestCfg.lastSyncAt = new Date().toISOString();
+        latestCfg.lastSyncAction = auto ? 'Auto-Pull & Merge' : 'Pull & Merge';
+        latestCfg.lastRemoteSha = remote.sha;
+        persistGitHubSyncConfig(latestCfg);
         const summary = formatMergeSummaryText(stats);
-        setGitHubActionLog(`✅ Pull & Merge abgeschlossen: ${summary}`, false);
-        showSyncToast(`⬇️ Pull & Merge: ${summary}`, 4500);
+        setGitHubActionLog(`✅ ${auto ? 'Auto-Pull' : 'Pull & Merge'} abgeschlossen: ${summary}`, false);
+        if (!silent || hasMergeStatsChanges(stats)) {
+            showSyncToast(`⬇️ ${auto ? 'GitHub-Stand geladen' : 'Pull & Merge'}: ${summary}`, 4500);
+        }
+        ok = true;
+        return true;
     } catch (err) {
         setGitHubActionLog(`❌ Pull fehlgeschlagen: ${err.message}`, true);
+        if (!silent && !err.isOffline) {
+            showSyncToast(`❌ Pull fehlgeschlagen: ${err.message}`, 4500);
+        }
+        return false;
     } finally {
         setGitHubSyncBusy(false);
+        const afterCfg = getGitHubSyncConfig();
+        if (ok && afterCfg.pendingPush && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            setTimeout(() => { flushPendingGitHubPush({ auto: true }); }, 150);
+        }
     }
 }
 
@@ -4494,6 +4829,11 @@ async function syncGitHubPullReplace() {
         alert('Bitte zuerst GitHub-Sync konfigurieren.');
         return;
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showSyncToast('📡 Offline – Abruf erst mit Internetverbindung möglich.');
+        return;
+    }
+    if (ghSyncBusy) return;
     setGitHubSyncBusy(true, '⬇️ Prüfe Remote-Stand ...');
     try {
         const remote = await githubGetRemoteData(cfg);
@@ -4509,10 +4849,14 @@ async function syncGitHubPullReplace() {
             `Remote-Stand enthält ${histCount} archivierte Spielabende${curInfo}. Lokale, nicht hochgeladene Änderungen werden überschrieben!`,
             () => {
                 replaceStateWithBackup(remote.data);
-                cfg.lastSyncAt = new Date().toISOString();
-                cfg.lastSyncAction = 'Pull (Ersetzt)';
-                cfg.lastRemoteSha = remote.sha;
-                persistGitHubSyncConfig(cfg);
+                const latestCfg = getGitHubSyncConfig();
+                latestCfg.lastSyncAt = new Date().toISOString();
+                latestCfg.lastSyncAction = 'Pull (Ersetzt)';
+                latestCfg.lastRemoteSha = remote.sha;
+                latestCfg.pendingPush = false;
+                latestCfg.pendingPushReason = '';
+                latestCfg.pendingPushAt = null;
+                persistGitHubSyncConfig(latestCfg);
                 setGitHubActionLog(`✅ Remote-Stand vollständig übernommen (${histCount} Spielabende).`, false);
                 showSyncToast('⬇️ Remote-Stand komplett übernommen', 4000);
             }
@@ -4538,13 +4882,10 @@ function confirmGitHubMergePush() {
                 <strong>Lokal vorhanden:</strong> ${localHist} Spielabend(e), laufendes Spiel: ${escapeHtmlSafe(localCur)}
             </div>
             <ul style="margin: 0 0 10px; padding-left: 18px;">
-                <li style="margin-bottom: 6px;"><strong>1. Erst laden &amp; zusammenführen:</strong> Holt zuerst den aktuellen Stand aus GitHub und führt ihn lokal zusammen (bei gleichen Spielen gewinnt der Stand mit <strong>mehr Runden</strong> / neuerem Zeitstempel).</li>
+                <li style="margin-bottom: 6px;"><strong>1. Erst laden &amp; zusammenführen:</strong> Holt zuerst den aktuellen Stand aus GitHub und führt ihn lokal zusammen (bei gleichen Spielen gewinnt der Stand mit <strong>mehr Runden</strong> / neuerem Zeitstempel; gelöschte Spielabende werden abgeglichen).</li>
                 <li style="margin-bottom: 6px;"><strong>2. Sicher hochladen:</strong> Schreibt anschließend das kombinierte Ergebnis als neuen Commit ins private Repo – <strong>auch von einem leeren oder älteren Gerät geht auf GitHub nichts verloren</strong>.</li>
-                <li><strong>3. Schutz durch Git-Historie:</strong> Gleichzeitige Uploads werden per Versionsprüfung (SHA) abgefangen; jeder ältere Stand bleibt in GitHub wiederherstellbar.</li>
+                <li><strong>3. Schutz durch Git-Historie:</strong> Gleichzeitige Uploads werden per Versionsprüfung (SHA) automatisch abgefangen; jeder ältere Stand bleibt in GitHub wiederherstellbar.</li>
             </ul>
-            <div style="font-size: 12px; color: var(--text-muted);">
-                Hinweis: Wurden auf einem anderen Gerät Spiele/Runden bewusst gelöscht, bringt Merge sie ggf. wieder zurück – für bewusstes Löschen <em>„Lokal direkt überschreiben“</em> nutzen.
-            </div>
         </div>
     `;
     showRichConfirm(
@@ -4555,34 +4896,120 @@ function confirmGitHubMergePush() {
     );
 }
 
-async function syncGitHubMergePush() {
+function markPendingGitHubPush(reason = 'Änderung') {
     const cfg = getGitHubSyncConfig();
-    if (!isGitHubSyncConfigured(cfg)) {
-        alert('Bitte zuerst GitHub-Sync konfigurieren.');
+    if (!isGitHubSyncConfigured(cfg)) return;
+    cfg.pendingPush = true;
+    cfg.pendingPushReason = reason || cfg.pendingPushReason || 'Änderung';
+    cfg.pendingPushAt = new Date().toISOString();
+    persistGitHubSyncConfig(cfg);
+}
+
+function triggerAutoPushIfEnabled(reason = 'Spielende') {
+    const cfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(cfg) || !cfg.autoPushOnFinish) return;
+    markPendingGitHubPush(reason);
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showSyncToast('📡 Offline – lokal gesichert. Upload nach GitHub erfolgt automatisch bei Empfang.', 4500);
         return;
     }
-    setGitHubSyncBusy(true, '🔄 Hole aktuellen Remote-Stand für sicheren Merge ...');
-    try {
-        const remote = await githubGetRemoteData(cfg);
-        let mergeInfo = 'Erst-Upload';
-        if (remote.exists) {
-            const stats = mergeBackupIntoState(remote.data);
-            mergeInfo = formatMergeSummaryText(stats);
-        }
-        setGitHubActionLog('⬆️ Lade zusammengeführten Stand ins private Repo hoch ...', false);
-        const payload = buildBackupPayload();
-        const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-        const commitMsg = `Doppelkopf PAD Sync (${stamp} UTC) – ${payload.history.length} Spielabende`;
-        const putRes = await githubPutRemoteData(cfg, payload, remote.sha, commitMsg);
+    flushPendingGitHubPush({ auto: true, reason });
+}
 
-        cfg.lastSyncAt = new Date().toISOString();
-        cfg.lastSyncAction = 'Merge & Push';
-        cfg.lastRemoteSha = putRes && putRes.content ? putRes.content.sha : remote.sha;
-        persistGitHubSyncConfig(cfg);
-        setGitHubActionLog(`✅ Merge & Push erfolgreich! (${mergeInfo})`, false);
-        showSyncToast(`⬆️ Erfolgreich zu GitHub synchronisiert`, 4000);
+async function flushPendingGitHubPush({ manual = false, auto = false, reason = '' } = {}) {
+    const cfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(cfg)) return false;
+    if (!manual && !cfg.pendingPush) return false;
+    return await syncGitHubMergePush({
+        silent: false,
+        auto: auto || !manual,
+        reason: reason || cfg.pendingPushReason || ''
+    });
+}
+
+async function syncGitHubMergePush({ silent = false, auto = false, reason = '' } = {}) {
+    const cfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(cfg)) {
+        if (!silent) alert('Bitte zuerst GitHub-Sync konfigurieren.');
+        return false;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (auto) {
+            markPendingGitHubPush(reason || cfg.pendingPushReason || 'Änderung');
+            showSyncToast('📡 Offline – lokal gesichert. Upload erfolgt automatisch bei Empfang.', 4500);
+        } else if (!silent) {
+            showSyncToast('📡 Offline – Upload erst mit Internetverbindung möglich.');
+        }
+        return false;
+    }
+    if (ghSyncBusy) {
+        if (auto) markPendingGitHubPush(reason || cfg.pendingPushReason || 'Änderung');
+        return false;
+    }
+
+    setGitHubSyncBusy(true, auto ? '☁️ Synchronisiere automatisch mit GitHub ...' : '🔄 Hole aktuellen Remote-Stand für sicheren Merge ...');
+    try {
+        let mergeInfo = 'Erst-Upload';
+        let putRes = null;
+        let lastRemoteSha = null;
+        const maxAttempts = 2;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            const remote = await githubGetRemoteData(cfg);
+            lastRemoteSha = remote.sha;
+            if (remote.exists) {
+                const stats = mergeBackupIntoState(remote.data);
+                mergeInfo = formatMergeSummaryText(stats);
+            }
+            setGitHubActionLog('⬆️ Lade zusammengeführten Stand ins private Repo hoch ...', false);
+            const payload = buildBackupPayload();
+            const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+            const reasonTag = reason ? ` [${reason}]` : '';
+            const commitMsg = `Doppelkopf PAD Sync${reasonTag} (${stamp} UTC) – ${payload.history.length} Spielabende`;
+            try {
+                putRes = await githubPutRemoteData(cfg, payload, remote.sha, commitMsg);
+                break;
+            } catch (putErr) {
+                if (putErr && putErr.status === 409 && attempt < maxAttempts) {
+                    setGitHubActionLog('🔄 Versionskonflikt erkannt – hole neuesten Stand und versuche erneut ...', false);
+                    continue;
+                }
+                throw putErr;
+            }
+        }
+
+        const latestCfg = getGitHubSyncConfig();
+        latestCfg.lastSyncAt = new Date().toISOString();
+        latestCfg.lastSyncAction = auto ? (reason ? `Auto-Sync (${reason})` : 'Auto-Merge & Push') : 'Merge & Push';
+        latestCfg.lastRemoteSha = putRes && putRes.content ? putRes.content.sha : lastRemoteSha;
+        latestCfg.pendingPush = false;
+        latestCfg.pendingPushReason = '';
+        latestCfg.pendingPushAt = null;
+        persistGitHubSyncConfig(latestCfg);
+
+        setGitHubActionLog(`✅ ${auto ? 'Auto-Sync' : 'Merge & Push'} erfolgreich! (${mergeInfo})`, false);
+        if (!silent) {
+            const isDeleteReason = /gelöscht|geleert/i.test(reason || '');
+            const toastText = auto
+                ? (isDeleteReason ? '☁️ Löschung auf GitHub synchronisiert ✓' : '☁️ Spielstand auf GitHub gespeichert ✓')
+                : '⬆️ Erfolgreich zu GitHub synchronisiert';
+            showSyncToast(toastText, 4000);
+        }
+        return true;
     } catch (err) {
+        if (auto) {
+            markPendingGitHubPush(reason || cfg.pendingPushReason || 'Änderung');
+        }
         setGitHubActionLog(`❌ Merge & Push fehlgeschlagen: ${err.message}`, true);
+        if (!silent) {
+            showSyncToast(
+                auto
+                    ? '📡 GitHub-Upload vorgemerkt – wird automatisch nachgeholt, sobald wieder Verbindung besteht.'
+                    : `❌ Sync fehlgeschlagen: ${err.message}`,
+                4500
+            );
+        }
+        return false;
     } finally {
         setGitHubSyncBusy(false);
     }
@@ -4594,10 +5021,15 @@ function syncGitHubPushOverwrite() {
         alert('Bitte zuerst GitHub-Sync konfigurieren.');
         return;
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showSyncToast('📡 Offline – Upload erst mit Internetverbindung möglich.');
+        return;
+    }
     showConfirm(
         'GitHub-Stand direkt überschreiben?',
         'Der aktuelle lokale Stand wird ohne vorherigen Merge ins private Repo geschrieben. Andere, noch nicht geladene Einträge im Repo würden dadurch ersetzt.',
         async () => {
+            if (ghSyncBusy) return;
             setGitHubSyncBusy(true, '⬆️ Überschreibe Remote-Stand ...');
             try {
                 const remote = await githubGetRemoteData(cfg);
@@ -4605,14 +5037,19 @@ function syncGitHubPushOverwrite() {
                 const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
                 const commitMsg = `Doppelkopf PAD Push (${stamp} UTC) – ${payload.history.length} Spielabende`;
                 const putRes = await githubPutRemoteData(cfg, payload, remote.sha, commitMsg);
-                cfg.lastSyncAt = new Date().toISOString();
-                cfg.lastSyncAction = 'Push (Überschrieben)';
-                cfg.lastRemoteSha = putRes && putRes.content ? putRes.content.sha : null;
-                persistGitHubSyncConfig(cfg);
+                const latestCfg = getGitHubSyncConfig();
+                latestCfg.lastSyncAt = new Date().toISOString();
+                latestCfg.lastSyncAction = 'Push (Überschrieben)';
+                latestCfg.lastRemoteSha = putRes && putRes.content ? putRes.content.sha : null;
+                latestCfg.pendingPush = false;
+                latestCfg.pendingPushReason = '';
+                latestCfg.pendingPushAt = null;
+                persistGitHubSyncConfig(latestCfg);
                 setGitHubActionLog('✅ Lokaler Stand direkt auf GitHub geschrieben.', false);
                 showSyncToast('⬆️ Lokaler Stand hochgeladen', 4000);
             } catch (err) {
                 setGitHubActionLog(`❌ Push fehlgeschlagen: ${err.message}`, true);
+                showSyncToast(`❌ Push fehlgeschlagen: ${err.message}`, 4500);
             } finally {
                 setGitHubSyncBusy(false);
             }
@@ -4760,31 +5197,71 @@ function parseGitHubSetupLinkText(rawInput) {
     return { owner, repo, branch, path, token };
 }
 
-async function applyPastedGitHubSetupLink() {
-    const input = document.getElementById('gh-setup-link-input');
-    const raw = input ? input.value : '';
+let setupLinkApplyBusy = false;
+
+async function applyGitHubSetupConfigAutomatically(cfgData, { source = 'link', fullSetupLink = '' } = {}) {
+    if (setupLinkApplyBusy) return false;
+    setupLinkApplyBusy = true;
     try {
-        const cfgData = parseGitHubSetupLinkText(raw);
-        persistGitHubSyncConfig({
+        const existing = getGitHubSyncConfig();
+        const newCfg = normalizeGhSyncConfigObj({
             ...cfgData,
+            autoPullOnLoad: true,
+            autoPushOnFinish: true,
+            pendingPush: Boolean(existing.pendingPush),
+            pendingPushReason: existing.pendingPushReason || '',
+            pendingPushAt: existing.pendingPushAt || null,
             lastSyncAt: null,
             lastSyncAction: '',
             lastRemoteSha: null,
             repoPrivate: null
         });
+        persistGitHubSyncConfig(newCfg);
         loadGitHubSyncForm();
+
+        // Store link temporarily in output field if in iOS Safari so user can easily copy it into Home Screen PWA
+        if (fullSetupLink && isIosOrIpadOs() && !isStandalonePwaMode()) {
+            const outEl = document.getElementById('gh-setup-link-output');
+            if (outEl) outEl.value = fullSetupLink;
+        }
+
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            setGitHubActionLog(`✅ GitHub-Sync (${newCfg.owner}/${newCfg.repo}) automatisch eingerichtet & gespeichert (Offline). Daten werden beim nächsten Online-Kontakt geladen.`, false);
+            showSyncToast('✅ GitHub-Sync eingerichtet & gespeichert (Offline)', 4500);
+            return true;
+        }
+
+        showSyncToast(`☁️ GitHub-Sync (${newCfg.owner}/${newCfg.repo}) eingerichtet – lade Daten ...`, 3500);
+        const connOk = await testGitHubConnection({ silentToast: true, cfgOverride: newCfg });
+        if (connOk) {
+            const curCfg = getGitHubSyncConfig();
+            if (curCfg.pendingPush) {
+                await flushPendingGitHubPush({ auto: true });
+            } else {
+                await syncGitHubPullMerge({ silent: false, auto: true });
+            }
+        }
+        return connOk;
+    } finally {
+        setupLinkApplyBusy = false;
+    }
+}
+
+async function applyPastedGitHubSetupLink() {
+    const input = document.getElementById('gh-setup-link-input');
+    const raw = input ? input.value : '';
+    try {
+        const cfgData = parseGitHubSetupLinkText(raw);
         if (input) input.value = '';
-        showSyncToast('✅ Einrichtungslink übernommen – prüfe Verbindung ...');
-        await testGitHubConnection();
-        await syncGitHubPullMerge();
+        await applyGitHubSetupConfigAutomatically(cfgData, { source: 'paste', fullSetupLink: raw.trim() });
     } catch (err) {
         alert('Einrichtungslink konnte nicht übernommen werden:\n' + (err && err.message ? err.message : String(err)));
     }
 }
 
-function checkGitHubSetupHashOnLoad() {
+async function checkGitHubSetupHashOnLoad() {
     const hash = window.location.hash || '';
-    if (!hash.startsWith('#ghsync=')) return;
+    if (!hash.startsWith('#ghsync=')) return false;
 
     const fullSetupLink = `${window.location.origin}${window.location.pathname}${hash}`;
     // Immediately remove sensitive token fragment from URL bar / browser history
@@ -4796,33 +5273,11 @@ function checkGitHubSetupHashOnLoad() {
 
     try {
         const cfgData = parseGitHubSetupLinkText(hash);
-        const iosExtra = (isIosOrIpadOs() && !isStandalonePwaMode())
-            ? ' Hinweis für iPhone/iPad: Safari und Home-Bildschirm-Apps haben getrennte Speicher – falls du die App über das Home-Icon nutzt, kopiere den Link und füge ihn dort unter „Daten & Sync“ ein.'
-            : '';
-
-        showConfirm(
-            'GitHub-Sync auf diesem Gerät einrichten?',
-            `Repository: ${cfgData.owner}/${cfgData.repo} (Branch: ${cfgData.branch}, Datei: ${cfgData.path}) · Token: ${maskTokenPreview(cfgData.token)}. Nach Bestätigung werden die Daten direkt geladen & zusammengeführt.${iosExtra}`,
-            async () => {
-                persistGitHubSyncConfig({
-                    ...cfgData,
-                    lastSyncAt: null,
-                    lastSyncAction: '',
-                    lastRemoteSha: null,
-                    repoPrivate: null
-                });
-                openDataSyncModal('github');
-                // Store link temporarily in input field if in iOS Safari so user can easily copy it into Home Screen PWA
-                if (isIosOrIpadOs() && !isStandalonePwaMode()) {
-                    const outEl = document.getElementById('gh-setup-link-output');
-                    if (outEl) outEl.value = fullSetupLink;
-                }
-                await testGitHubConnection();
-                await syncGitHubPullMerge();
-            }
-        );
+        await applyGitHubSetupConfigAutomatically(cfgData, { source: 'hash', fullSetupLink });
+        return true;
     } catch (err) {
-        alert('Der Einrichtungslink konnte nicht gelesen werden: ' + (err && err.message ? err.message : String(err)));
+        showSyncToast('❌ Einrichtungslink ungültig: ' + (err && err.message ? err.message : String(err)), 5000);
+        return false;
     }
 }
 
@@ -4860,14 +5315,97 @@ async function restoreFromIndexedDbIfNeeded() {
     }
 }
 
-function initDataAndSync() {
-    updateSyncStatusDots(isGitHubSyncConfigured());
+async function handleAppBackOnline() {
+    updateOfflineAndPendingUi();
+    renderDataSyncOverview();
+    const cfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(cfg) || ghSyncBusy) return;
+    if (cfg.pendingPush) {
+        await flushPendingGitHubPush({ auto: true });
+    } else if (cfg.autoPullOnLoad) {
+        const lastMs = cfg.lastSyncAt ? Date.parse(cfg.lastSyncAt) : 0;
+        if (!Number.isFinite(lastMs) || (Date.now() - lastMs) > 60000) {
+            await syncGitHubPullMerge({ silent: true, auto: true });
+        }
+    }
+}
+
+async function initDataAndSync() {
+    const initialCfg = getGitHubSyncConfig();
+    updateSyncStatusDots(isGitHubSyncConfigured(initialCfg), initialCfg.pendingPush);
+    updateOfflineAndPendingUi();
     updateIosSyncHint();
     if (navigator.storage && typeof navigator.storage.persist === 'function') {
         navigator.storage.persist().catch(() => {});
     }
-    restoreFromIndexedDbIfNeeded().catch(() => {});
-    checkGitHubSetupHashOnLoad();
+
+    if (!window.__dokoSyncListenersAttached) {
+        window.__dokoSyncListenersAttached = true;
+
+        window.addEventListener('online', () => {
+            handleAppBackOnline().catch(() => {});
+        });
+        window.addEventListener('offline', () => {
+            updateOfflineAndPendingUi();
+            renderDataSyncOverview();
+        });
+        window.addEventListener('hashchange', () => {
+            checkGitHubSetupHashOnLoad().catch(() => {});
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            updateOfflineAndPendingUi();
+            const cfg = getGitHubSyncConfig();
+            if (!isGitHubSyncConfigured(cfg) || ghSyncBusy) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            if (cfg.pendingPush) {
+                flushPendingGitHubPush({ auto: true }).catch(() => {});
+                return;
+            }
+            if (!cfg.autoPullOnLoad) return;
+            if (document.querySelector('.modal.active')) return;
+            const lastMs = cfg.lastSyncAt ? Date.parse(cfg.lastSyncAt) : 0;
+            if (!Number.isFinite(lastMs) || (Date.now() - lastMs) > 60000) {
+                syncGitHubPullMerge({ silent: true, auto: true }).catch(() => {});
+            }
+        });
+
+        // Auto-Übernahme beim Einfügen oder Enter im Einrichtungslink-Feld (analog ReiseClient)
+        const pasteInp = document.getElementById('gh-setup-link-input');
+        if (pasteInp) {
+            pasteInp.addEventListener('paste', () => {
+                setTimeout(() => {
+                    if ((pasteInp.value || '').includes('#ghsync=')) {
+                        applyPastedGitHubSetupLink();
+                    }
+                }, 60);
+            });
+            pasteInp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyPastedGitHubSetupLink();
+                }
+            });
+        }
+    }
+
+    try {
+        await restoreFromIndexedDbIfNeeded();
+    } catch (_) {}
+
+    updateOfflineAndPendingUi();
+    const hadHash = await checkGitHubSetupHashOnLoad();
+    if (hadHash) return;
+
+    const cfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(cfg)) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+    if (cfg.pendingPush) {
+        await flushPendingGitHubPush({ auto: true });
+    } else if (cfg.autoPullOnLoad) {
+        await syncGitHubPullMerge({ silent: true, auto: true });
+    }
 }
 
 // --- Compact Zero-Dependency ISO/IEC 18004 QR-Code Encoder (Byte Mode, ECC L, V1..V20) ---
