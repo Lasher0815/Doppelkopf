@@ -1597,6 +1597,39 @@ th {
                 <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
                 <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
             </linearGradient>
+            <!-- 3D Plastisches Plus (Spiel eintragen / Neues Spiel) -->
+            <linearGradient id="plus3d-body" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#f1f5f9"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <radialGradient id="newgame3d-orb" cx="32%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#fed7aa"/>
+                <stop offset="30%" stop-color="#fb923c"/>
+                <stop offset="72%" stop-color="#ea580c"/>
+                <stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+            <!-- 3D Plastische Statistik (3D-Säulendiagramm) -->
+            <linearGradient id="stat3d-green" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="45%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="stat3d-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="45%" stop-color="#0ea5e9"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="stat3d-amber" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#facc15"/>
+                <stop offset="45%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="stat3d-base" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="55%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
         </defs>
     </svg>
     <div id="app">
@@ -1618,7 +1651,22 @@ th {
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button class="btn-secondary" onclick="openStatsModal()" title="Spieler-Statistik & Historie">
-                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg> Statistik
+                            <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
+                                <polygon points="10,28 13.5,24.5 25.5,24.5 22,28" fill="#6ee7b7" stroke="#065f46" stroke-width="1" stroke-linejoin="round"/>
+                                <polygon points="22,28 25.5,24.5 25.5,48.5 22,52" fill="#065f46"/>
+                                <rect x="10" y="28" width="12" height="24" rx="1.2" fill="url(#stat3d-green)" stroke="#065f46" stroke-width="1.2"/>
+                                <line x1="12.5" y1="30.5" x2="12.5" y2="49.5" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/>
+                                <polygon points="26,12 29.5,8.5 41.5,8.5 38,12" fill="#7dd3fc" stroke="#075985" stroke-width="1" stroke-linejoin="round"/>
+                                <polygon points="38,12 41.5,8.5 41.5,48.5 38,52" fill="#075985"/>
+                                <rect x="26" y="12" width="12" height="40" rx="1.2" fill="url(#stat3d-blue)" stroke="#075985" stroke-width="1.2"/>
+                                <line x1="28.5" y1="14.5" x2="28.5" y2="49.5" stroke="rgba(255,255,255,0.58)" stroke-width="1.5" stroke-linecap="round"/>
+                                <polygon points="42,20 45.5,16.5 57.5,16.5 54,20" fill="#fef08a" stroke="#92400e" stroke-width="1" stroke-linejoin="round"/>
+                                <polygon points="54,20 57.5,16.5 57.5,48.5 54,52" fill="#92400e"/>
+                                <rect x="42" y="20" width="12" height="32" rx="1.2" fill="url(#stat3d-amber)" stroke="#92400e" stroke-width="1.2"/>
+                                <line x1="44.5" y1="22.5" x2="44.5" y2="49.5" stroke="rgba(255,255,255,0.62)" stroke-width="1.5" stroke-linecap="round"/>
+                                <rect x="6" y="52" width="52" height="6" rx="2.5" fill="url(#stat3d-base)" stroke="#1e293b" stroke-width="1.4"/>
+                                <line x1="9" y1="53.6" x2="55" y2="53.6" stroke="rgba(255,255,255,0.45)" stroke-width="1.1" stroke-linecap="round"/>
+                            </svg> Statistik
                         </button>
                         <button class="btn-secondary" onclick="openDataSyncModal()" title="GitHub-Sync">
                             <svg viewBox="0 0 640 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle;"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg>
@@ -1678,7 +1726,11 @@ th {
                 <div class="board-header">
                     <div class="board-actions" style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                         <button class="btn-accent" onclick="openRoundModal()" title="Spiel eintragen">
-                            <svg viewBox="0 0 448 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle;"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg>
+                            <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
+                                <path d="M25 8 H39 V25 H56 V39 H39 V56 H25 V39 H8 V25 H25 Z" transform="translate(1.8 2.6)" fill="#7c2d12" opacity="0.65" stroke="#431407" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M25 8 H39 V25 H56 V39 H39 V56 H25 V39 H8 V25 H25 Z" fill="url(#plus3d-body)" stroke="#7c2d12" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M27.8 11.2 H36.2 M11.2 27.8 H25 M39 27.8 H52.8" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
                         </button>
                         <button class="btn-green" onclick="cycleDealer()" title="Geber wechseln">
                             <svg class="icon-3d" viewBox="0 0 64 64" width="21" height="21" aria-hidden="true">
@@ -1739,7 +1791,22 @@ th {
                             </svg>
                         </button>
                         <button class="btn-secondary" onclick="openStatsModal()" title="Spieler-Statistik & Historie">
-                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle;"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg>
+                            <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
+                                <polygon points="10,28 13.5,24.5 25.5,24.5 22,28" fill="#6ee7b7" stroke="#065f46" stroke-width="1" stroke-linejoin="round"/>
+                                <polygon points="22,28 25.5,24.5 25.5,48.5 22,52" fill="#065f46"/>
+                                <rect x="10" y="28" width="12" height="24" rx="1.2" fill="url(#stat3d-green)" stroke="#065f46" stroke-width="1.2"/>
+                                <line x1="12.5" y1="30.5" x2="12.5" y2="49.5" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/>
+                                <polygon points="26,12 29.5,8.5 41.5,8.5 38,12" fill="#7dd3fc" stroke="#075985" stroke-width="1" stroke-linejoin="round"/>
+                                <polygon points="38,12 41.5,8.5 41.5,48.5 38,52" fill="#075985"/>
+                                <rect x="26" y="12" width="12" height="40" rx="1.2" fill="url(#stat3d-blue)" stroke="#075985" stroke-width="1.2"/>
+                                <line x1="28.5" y1="14.5" x2="28.5" y2="49.5" stroke="rgba(255,255,255,0.58)" stroke-width="1.5" stroke-linecap="round"/>
+                                <polygon points="42,20 45.5,16.5 57.5,16.5 54,20" fill="#fef08a" stroke="#92400e" stroke-width="1" stroke-linejoin="round"/>
+                                <polygon points="54,20 57.5,16.5 57.5,48.5 54,52" fill="#92400e"/>
+                                <rect x="42" y="20" width="12" height="32" rx="1.2" fill="url(#stat3d-amber)" stroke="#92400e" stroke-width="1.2"/>
+                                <line x1="44.5" y1="22.5" x2="44.5" y2="49.5" stroke="rgba(255,255,255,0.62)" stroke-width="1.5" stroke-linecap="round"/>
+                                <rect x="6" y="52" width="52" height="6" rx="2.5" fill="url(#stat3d-base)" stroke="#1e293b" stroke-width="1.4"/>
+                                <line x1="9" y1="53.6" x2="55" y2="53.6" stroke="rgba(255,255,255,0.45)" stroke-width="1.1" stroke-linecap="round"/>
+                            </svg>
                         </button>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
@@ -1963,7 +2030,12 @@ th {
                                 <span>Spiel beenden & speichern</span>
                             </button>
                             <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); confirmNewGame();">
-                                <svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: var(--accent); flex-shrink: 0;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg>
+                                <svg class="icon-3d" viewBox="0 0 64 64" width="21" height="21" aria-hidden="true">
+                                    <circle cx="32" cy="32" r="27" fill="url(#newgame3d-orb)" stroke="#7c2d12" stroke-width="2"/>
+                                    <ellipse cx="26" cy="18" rx="12" ry="6" transform="rotate(-18 26 18)" fill="url(#heart3d-gloss)"/>
+                                    <path d="M27.5 17 H36.5 V27.5 H47 V36.5 H36.5 V47 H27.5 V36.5 H17 V27.5 H27.5 Z" transform="translate(1.2 1.8)" fill="#7c2d12" opacity="0.55"/>
+                                    <path d="M27.5 17 H36.5 V27.5 H47 V36.5 H36.5 V47 H27.5 V36.5 H17 V27.5 H27.5 Z" fill="url(#plus3d-body)" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/>
+                                </svg>
                                 <span>Neues Spiel starten</span>
                             </button>
                         </div>
@@ -2024,17 +2096,17 @@ th {
                             <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><path d="M33.5 4 C33.5 4 42.5 14 43 23.5 C45.5 20.5 47.5 16.5 47.5 16.5 C53 23.5 55.5 32.5 54 41.5 C52.2 52.5 43.2 60 32 60 C20.4 60 11 51.5 10.2 40 C9.5 30 14.5 21 20 15.5 C20 15.5 20.5 21.5 23.5 24 C23 15.5 27.5 8.5 33.5 4 Z" fill="url(#flame3d-outer)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M33 17 C33 17 40 25 40 33.5 C42 31.5 43.5 28.5 43.5 28.5 C46.5 33.5 47.5 39.5 46 45 C44.4 51.5 38.8 56.5 32 56.5 C25 56.5 19.2 51.2 18.6 44 C18.1 37.5 21.5 31.5 25 28 C25 28 25.5 32 27.5 33.5 C27.2 26.5 29.8 21 33 17 Z" fill="url(#flame3d-mid)"/><path d="M32 33 C36.5 38.5 39 43.5 38.2 48 C37.5 52 35 55 32 55 C29 55 26.5 52 25.8 48 C25 43.5 27.5 38.5 32 33 Z" fill="url(#flame3d-core)"/></svg> <span><strong>Bock:</strong> Aktive Bockrunden (Punkte verdoppelt). Eine komplette Runde (ein Spiel pro aktivem Spieler) wird automatisch generiert bei: gleichzeitiger Ansage von Re und Kontra, verlorenen Ansagen im Normalspiel oder wenn der Solist bei Kontra-Ansage verliert.</span>
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M48.5 224H40c-13.3 0-24-10.7-24-24L16 72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185.1 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z"/></svg> <span><strong>Bock reset:</strong> Löscht alle verbleibenden Bockrunden.</span>
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3h58.3c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24V250.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1H222.6c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg> <span><strong>Hilfe:</strong> Öffnet diese Spielanleitung.</span>
-                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg> <span><strong>Neu:</strong> Startet ein komplett neues Spiel.</span>
+                            <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="url(#newgame3d-orb)" stroke="#7c2d12" stroke-width="2"/><ellipse cx="26" cy="18" rx="12" ry="6" transform="rotate(-18 26 18)" fill="url(#heart3d-gloss)"/><path d="M27.5 17 H36.5 V27.5 H47 V36.5 H36.5 V47 H27.5 V36.5 H17 V27.5 H27.5 Z" transform="translate(1.2 1.8)" fill="#7c2d12" opacity="0.55"/><path d="M27.5 17 H36.5 V27.5 H47 V36.5 H36.5 V47 H27.5 V36.5 H17 V27.5 H27.5 Z" fill="url(#plus3d-body)" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/></svg> <span><strong>Neu:</strong> Startet ein komplett neues Spiel.</span>
                             <svg viewBox="0 0 384 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M223.5 32C100 32 0 132.3 0 256S100 480 223.5 480c60.6 0 115.5-24.2 155.8-63.4c5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6c-96.9 0-175.5-78.8-175.5-176c0-65.8 36-123.1 89.3-153.3c6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"/></svg> <span><strong>Theme:</strong> Wechselt zwischen hellem und dunklem Design.</span>
                             <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><path d="M32 57 C32 57 7 41.5 7 23.2 C7 14 14 7.5 22.2 7.5 C27 7.5 30.2 10.2 32 14.2 C33.8 10.2 37 7.5 41.8 7.5 C50 7.5 57 14 57 23.2 C57 41.5 32 57 32 57 Z" fill="url(#heart3d-body)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><path d="M48 33 C45.5 39.5 39.5 46 33.5 50.8" fill="none" stroke="rgba(255,190,190,0.45)" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="20.5" cy="19.5" rx="6.5" ry="3.8" transform="rotate(-32 20.5 19.5)" fill="url(#heart3d-gloss)"/><circle cx="15.5" cy="25.5" r="1.9" fill="rgba(255,255,255,0.65)"/><ellipse cx="44" cy="17.5" rx="4.2" ry="2.2" transform="rotate(24 44 17.5)" fill="rgba(255,255,255,0.32)"/></svg> <span><strong>Herz (Rot-rumm):</strong> Merkt eine komplette Bockrunde ab dem <strong>nächsten Spiel</strong> vor (die laufende Runde zählt noch normal; Anzeige z. B. <code>0 (+4)</code>). Erneutes Tippen fragt nach, ob die vorgemerkte Bockrunde wieder entfernt werden soll.</span>
                             <svg viewBox="0 0 640 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M352 128a128 128 0 1 0 -256 0 128 128 0 1 0 256 0zM178.3 304C79.8 304 0 383.8 0 482.3c0 16.4 13.3 29.7 29.7 29.7H326.7c16.4 0 29.7-13.3 29.7-29.7c0-98.5-79.8-178.3-178.3-178.3zM448 160c0-8.8 7.2-16 16-16h144c8.8 0 16 7.2 16 16s-7.2 16-16 16H464c-8.8 0-16-7.2-16-16z"/></svg> <span><strong>Entfernen:</strong> Spieler ausscheiden lassen. Punktestand bleibt erhalten, der Spieler gibt aber nicht mehr und verringert die Anzahl zukünftiger Bockrunden.</span>
                             <svg viewBox="0 0 640 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM504 312V248H440c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V136c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H552v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg> <span><strong>Hinzufügen:</strong> Neuen Spieler während des Spiels aufnehmen. Er wird ab sofort bei Geber-Rotation und Bockrunden berücksichtigt.</span>
                             <svg viewBox="0 0 320 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z"/></svg> <span><strong>Anordnen:</strong> Sitzreihenfolge bzw. Anordnung der Spieler am Tisch ändern.</span>
                             <svg class="icon-3d" viewBox="0 0 64 64" width="19" height="19" aria-hidden="true"><path d="M23 14 V11 C23 8.5 25 7 27.5 7 H36.5 C39 7 41 8.5 41 11 V14" fill="none" stroke="#334155" stroke-width="5.6" stroke-linecap="round"/><path d="M23 14 V11 C23 8.5 25 7 27.5 7 H36.5 C39 7 41 8.5 41 11 V14" fill="none" stroke="url(#trash3d-lid)" stroke-width="3.6" stroke-linecap="round"/><path d="M15 21 H49 L45.2 55.2 C44.8 58 42.4 60 39.5 60 H24.5 C21.6 60 19.2 58 18.8 55.2 Z" fill="url(#trash3d-body)" stroke="#334155" stroke-width="1.6" stroke-linejoin="round"/><rect x="16.5" y="21" width="31" height="3.2" rx="1" fill="url(#trash3d-rim)" opacity="0.55"/><path d="M21 26 L22.5 54" stroke="rgba(255,255,255,0.72)" stroke-width="2.4" stroke-linecap="round"/><line x1="25" y1="29" x2="26.2" y2="52" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><line x1="26.4" y1="29" x2="27.6" y2="52" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/><line x1="32" y1="29" x2="32" y2="52" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><line x1="33.4" y1="29" x2="33.4" y2="52" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/><line x1="39" y1="29" x2="37.8" y2="52" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/><line x1="40.4" y1="29" x2="39.2" y2="52" stroke="rgba(255,255,255,0.5)" stroke-width="1.1" stroke-linecap="round"/><rect x="10" y="13.5" width="44" height="7.5" rx="3.5" fill="url(#trash3d-lid)" stroke="#334155" stroke-width="1.6"/><line x1="14" y1="15.8" x2="48" y2="15.8" stroke="rgba(255,255,255,0.8)" stroke-width="1.4" stroke-linecap="round"/></svg> <span><strong>Löschen:</strong> Entfernt das Ergebnis der letzten Runde.</span>
-                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg> <span><strong>Statistik:</strong> Öffnet die Spieler-Historie und Gesamtstatistik.</span>
+                            <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><polygon points="10,28 13.5,24.5 25.5,24.5 22,28" fill="#6ee7b7" stroke="#065f46" stroke-width="1" stroke-linejoin="round"/><polygon points="22,28 25.5,24.5 25.5,48.5 22,52" fill="#065f46"/><rect x="10" y="28" width="12" height="24" rx="1.2" fill="url(#stat3d-green)" stroke="#065f46" stroke-width="1.2"/><polygon points="26,12 29.5,8.5 41.5,8.5 38,12" fill="#7dd3fc" stroke="#075985" stroke-width="1" stroke-linejoin="round"/><polygon points="38,12 41.5,8.5 41.5,48.5 38,52" fill="#075985"/><rect x="26" y="12" width="12" height="40" rx="1.2" fill="url(#stat3d-blue)" stroke="#075985" stroke-width="1.2"/><polygon points="42,20 45.5,16.5 57.5,16.5 54,20" fill="#fef08a" stroke="#92400e" stroke-width="1" stroke-linejoin="round"/><polygon points="54,20 57.5,16.5 57.5,48.5 54,52" fill="#92400e"/><rect x="42" y="20" width="12" height="32" rx="1.2" fill="url(#stat3d-amber)" stroke="#92400e" stroke-width="1.2"/><rect x="6" y="52" width="52" height="6" rx="2.5" fill="url(#stat3d-base)" stroke="#1e293b" stroke-width="1.4"/></svg> <span><strong>Statistik:</strong> Öffnet die Spieler-Historie und Gesamtstatistik.</span>
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: #4caf50;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg> <span><strong>Beenden:</strong> Beendet das laufende Spiel und archiviert es in der Historie.</span>
                             <svg class="icon-3d" viewBox="0 0 64 64" width="21" height="21" aria-hidden="true"><g transform="rotate(-14 24 34)"><rect x="8" y="10" width="30" height="44" rx="5" fill="#1e293b" opacity="0.4" transform="translate(2 2)"/><rect x="8" y="10" width="30" height="44" rx="5" fill="url(#card3d-back)" stroke="#334155" stroke-width="2"/><path d="M16 16.5 C16 16.5 12.2 20 12.2 22 C12.2 23.3 13.3 24.2 14.5 24 C15.1 23.9 15.6 23.5 16 23 C16.4 23.5 16.9 23.9 17.5 24 C18.7 24.2 19.8 23.3 19.8 22 C19.8 20 16 16.5 16 16.5 Z M15.1 23.2 L14.4 25.6 H17.6 L16.9 23.2 Z" fill="#1e293b"/></g><g transform="rotate(9 40 34)"><rect x="23" y="10" width="32" height="45" rx="5" fill="#1e293b" opacity="0.42" transform="translate(2.4 2.6)"/><rect x="23" y="10" width="32" height="45" rx="5" fill="url(#card3d-front)" stroke="#334155" stroke-width="2"/><path d="M39 42.5 C39 42.5 30 36.2 30 29.8 C30 26.6 32.5 24.5 35.2 24.5 C37 24.5 38.3 25.5 39 27 C39.7 25.5 41 24.5 42.8 24.5 C45.5 24.5 48 26.6 48 29.8 C48 36.2 39 42.5 39 42.5 Z" fill="url(#card3d-heart)" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round"/><circle cx="28.5" cy="16.5" r="1.9" fill="#dc2626"/></g></svg> <span><strong>Geber:</strong> Markiert den aktuellen Geber am Tisch.</span>
-                            <svg viewBox="0 0 448 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg> <span><strong>Spiel:</strong> Öffnet das Formular für ein neues Rundenergebnis.</span>
+                            <svg class="icon-3d" viewBox="0 0 64 64" width="20" height="20" aria-hidden="true"><path d="M25 8 H39 V25 H56 V39 H39 V56 H25 V39 H8 V25 H25 Z" transform="translate(1.8 2.6)" fill="#475569" opacity="0.65" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/><path d="M25 8 H39 V25 H56 V39 H39 V56 H25 V39 H8 V25 H25 Z" fill="url(#plus3d-body)" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/><path d="M27.8 11.2 H36.2 M11.2 27.8 H25 M39 27.8 H52.8" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="2" stroke-linecap="round"/></svg> <span><strong>Spiel:</strong> Öffnet das Formular für ein neues Rundenergebnis.</span>
                         </div>
                         <div style="margin-top: 16px;">
                             <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">Kürzel in der Tabelle</h4>
@@ -2089,7 +2161,22 @@ th {
             <div class="modal-body stats-modal-body">
                 <div class="modal-header">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <svg viewBox="0 0 512 512" style="width: 22px; height: 22px; fill: var(--primary);"><path d="M32 32c17.7 0 32 14.3 32 32V400c0 8.8 7.2 16 16 16H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H80c-44.2 0-80-35.8-80-80V64C0 46.3 14.3 32 32 32zM160 224c17.7 0 32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256c0-17.7 14.3-32 32-32zm128-64V384c0 17.7-14.3 32-32 32s-32-14.3-32-32V160c0-17.7 14.3-32 32-32s32 14.3 32 32zm64 96c0-17.7 14.3-32 32-32s32 14.3 32 32v128c0 17.7-14.3 32-32 32s-32-14.3-32-32V256z"/></svg>
+                        <svg class="icon-3d" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+                            <polygon points="10,28 13.5,24.5 25.5,24.5 22,28" fill="#6ee7b7" stroke="#065f46" stroke-width="1" stroke-linejoin="round"/>
+                            <polygon points="22,28 25.5,24.5 25.5,48.5 22,52" fill="#065f46"/>
+                            <rect x="10" y="28" width="12" height="24" rx="1.2" fill="url(#stat3d-green)" stroke="#065f46" stroke-width="1.2"/>
+                            <line x1="12.5" y1="30.5" x2="12.5" y2="49.5" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/>
+                            <polygon points="26,12 29.5,8.5 41.5,8.5 38,12" fill="#7dd3fc" stroke="#075985" stroke-width="1" stroke-linejoin="round"/>
+                            <polygon points="38,12 41.5,8.5 41.5,48.5 38,52" fill="#075985"/>
+                            <rect x="26" y="12" width="12" height="40" rx="1.2" fill="url(#stat3d-blue)" stroke="#075985" stroke-width="1.2"/>
+                            <line x1="28.5" y1="14.5" x2="28.5" y2="49.5" stroke="rgba(255,255,255,0.58)" stroke-width="1.5" stroke-linecap="round"/>
+                            <polygon points="42,20 45.5,16.5 57.5,16.5 54,20" fill="#fef08a" stroke="#92400e" stroke-width="1" stroke-linejoin="round"/>
+                            <polygon points="54,20 57.5,16.5 57.5,48.5 54,52" fill="#92400e"/>
+                            <rect x="42" y="20" width="12" height="32" rx="1.2" fill="url(#stat3d-amber)" stroke="#92400e" stroke-width="1.2"/>
+                            <line x1="44.5" y1="22.5" x2="44.5" y2="49.5" stroke="rgba(255,255,255,0.62)" stroke-width="1.5" stroke-linecap="round"/>
+                            <rect x="6" y="52" width="52" height="6" rx="2.5" fill="url(#stat3d-base)" stroke="#1e293b" stroke-width="1.4"/>
+                            <line x1="9" y1="53.6" x2="55" y2="53.6" stroke="rgba(255,255,255,0.45)" stroke-width="1.1" stroke-linecap="round"/>
+                        </svg>
                         <h3 style="margin: 0;">Spieler-Statistik & Historie</h3>
                     </div>
                     <button class="close-btn" onclick="closeStatsModal()">&times;</button>
