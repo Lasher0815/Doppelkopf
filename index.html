@@ -667,6 +667,23 @@ th {
     text-align: center;
 }
 
+.confirm-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.confirm-actions.three-choices {
+    flex-direction: column;
+    gap: 10px;
+}
+.confirm-actions.three-choices button {
+    width: 100%;
+}
+.confirm-actions.three-choices #confirm-ok-btn { order: 1; }
+.confirm-actions.three-choices #confirm-alt-btn { order: 2; }
+.confirm-actions.three-choices #confirm-cancel-btn { order: 3; }
+
 @keyframes slideUp {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
@@ -2158,8 +2175,9 @@ th {
             <div class="modal-body modal-confirm-body">
                 <h3 id="confirm-message">Bist du sicher?</h3>
                 <p id="confirm-subtext" style="color: var(--text-muted); margin-bottom: 24px;"></p>
-                <div style="display: flex; gap: 16px;">
-                    <button class="btn-secondary btn-large" onclick="closeConfirmModal()">Abbrechen</button>
+                <div id="confirm-actions" class="confirm-actions">
+                    <button class="btn-secondary btn-large" id="confirm-cancel-btn" onclick="closeConfirmModal()">Abbrechen</button>
+                    <button class="btn-primary btn-large" id="confirm-alt-btn" style="display: none;">Nur lokal speichern</button>
                     <button class="btn-primary btn-large" id="confirm-ok-btn">Ja, Bestätigen</button>
                 </div>
             </div>
@@ -2420,7 +2438,7 @@ th {
                                 </label>
                                 <label class="sync-toggle-row" for="gh-auto-push">
                                     <input type="checkbox" id="gh-auto-push" checked onchange="saveGitHubAutoSyncPrefs()">
-                                    <span><strong>Beim Spielende &amp; Löschen automatisch in Cloud sichern</strong> (offline vorgemerkt)</span>
+                                    <span><strong>Bei Änderungen automatisch in Cloud sichern</strong> (beim Spielende wird nachgefragt; offline vorgemerkt)</span>
                                 </label>
                             </div>
                             <p style="margin: 0 0 10px; font-size: 13px; color: var(--text-muted); line-height: 1.45;">
@@ -2901,14 +2919,24 @@ function toggleTheme() {
     saveState();
 }
 
+let confirmAltCallback = null;
+
 function showConfirm(msg, subtext, callback) {
     document.getElementById('confirm-message').textContent = msg;
     const subEl = document.getElementById('confirm-subtext');
     subEl.style.textAlign = '';
     subEl.textContent = subtext;
+    const actionsEl = document.getElementById('confirm-actions');
+    if (actionsEl) actionsEl.classList.remove('three-choices');
+    const altBtn = document.getElementById('confirm-alt-btn');
+    if (altBtn) altBtn.style.display = 'none';
+    const okBtn = document.getElementById('confirm-ok-btn');
+    okBtn.className = 'btn-primary btn-large';
+    okBtn.style.display = 'inline-flex';
+    okBtn.textContent = 'Ja, Bestätigen';
     document.getElementById('confirm-modal').classList.add('active');
     confirmCallback = callback;
-    document.getElementById('confirm-ok-btn').onclick = () => {
+    okBtn.onclick = () => {
         const cb = confirmCallback;
         closeConfirmModal();
         if (typeof cb === 'function') cb();
@@ -2920,7 +2948,12 @@ function showRichConfirm(msg, htmlSubtext, okLabel, callback) {
     const subEl = document.getElementById('confirm-subtext');
     subEl.style.textAlign = 'left';
     subEl.innerHTML = htmlSubtext;
+    const actionsEl = document.getElementById('confirm-actions');
+    if (actionsEl) actionsEl.classList.remove('three-choices');
+    const altBtn = document.getElementById('confirm-alt-btn');
+    if (altBtn) altBtn.style.display = 'none';
     const okBtn = document.getElementById('confirm-ok-btn');
+    okBtn.className = 'btn-primary btn-large';
     okBtn.style.display = 'inline-flex';
     okBtn.textContent = okLabel || 'Ja, Bestätigen';
     document.getElementById('confirm-modal').classList.add('active');
@@ -2932,13 +2965,67 @@ function showRichConfirm(msg, htmlSubtext, okLabel, callback) {
     };
 }
 
+function showChoiceConfirm(msg, subtext, options = {}) {
+    document.getElementById('confirm-message').textContent = msg;
+    const subEl = document.getElementById('confirm-subtext');
+    subEl.style.textAlign = '';
+    subEl.textContent = subtext;
+
+    const actionsEl = document.getElementById('confirm-actions');
+    if (actionsEl) actionsEl.classList.add('three-choices');
+
+    const okBtn = document.getElementById('confirm-ok-btn');
+    const altBtn = document.getElementById('confirm-alt-btn');
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+    okBtn.className = options.okClass || 'btn-green btn-large';
+    okBtn.style.display = 'inline-flex';
+    okBtn.textContent = options.okLabel || 'Ja, Bestätigen';
+
+    if (altBtn) {
+        altBtn.className = options.altClass || 'btn-primary btn-large';
+        altBtn.style.display = 'inline-flex';
+        altBtn.textContent = options.altLabel || 'Nur lokal speichern';
+        confirmAltCallback = options.onAlt || null;
+        altBtn.onclick = () => {
+            const cb = confirmAltCallback;
+            closeConfirmModal();
+            if (typeof cb === 'function') cb();
+        };
+    }
+
+    if (cancelBtn) {
+        cancelBtn.textContent = options.cancelLabel || 'Abbrechen';
+    }
+
+    document.getElementById('confirm-modal').classList.add('active');
+    confirmCallback = options.onOk || null;
+    okBtn.onclick = () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+    };
+}
+
 function closeConfirmModal() {
     document.getElementById('confirm-modal').classList.remove('active');
     const subEl = document.getElementById('confirm-subtext');
     if (subEl) subEl.style.textAlign = '';
+    const actionsEl = document.getElementById('confirm-actions');
+    if (actionsEl) actionsEl.classList.remove('three-choices');
     const okBtn = document.getElementById('confirm-ok-btn');
+    okBtn.className = 'btn-primary btn-large';
     okBtn.style.display = 'inline-flex';
     okBtn.textContent = 'Ja, Bestätigen';
+    const altBtn = document.getElementById('confirm-alt-btn');
+    if (altBtn) {
+        altBtn.style.display = 'none';
+        altBtn.onclick = null;
+    }
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+    if (cancelBtn) cancelBtn.textContent = 'Abbrechen';
+    confirmCallback = null;
+    confirmAltCallback = null;
 }
 
 function confirmNewGame() {
@@ -5995,24 +6082,47 @@ function confirmFinishGame() {
         alert("Das aktuelle Spiel hat noch keine Runden.");
         return;
     }
+
+    const finalizeFinishGame = (uploadToCloud, showLocalOnlyToast = false) => {
+        archiveCurrentGame();
+        state.currentGame = null;
+        saveState();
+        showView('setup');
+        updatePlayerOptions();
+        openStatsModal();
+        if (uploadToCloud) {
+            uploadGameDataToCloud('Spielende');
+        } else if (showLocalOnlyToast) {
+            showSyncToast('💾 Spiel lokal gespeichert (ohne Cloud-Upload)', 3200);
+        }
+    };
+
     const cfg = getGitHubSyncConfig();
-    const ghNote = (isGitHubSyncConfigured(cfg) && cfg.autoPushOnFinish)
-        ? (navigator.onLine === false
-            ? " Da du offline bist, wird der Spielstand lokal gesichert und automatisch zu GitHub hochgeladen, sobald wieder Netz besteht."
-            : " Der Spielstand wird anschließend automatisch mit GitHub synchronisiert.")
-        : "";
+    if (isGitHubSyncConfigured(cfg)) {
+        const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+        const subtext = isOffline
+            ? "Das Spiel wird in der Historie archiviert und die Gesamtstatistik geöffnet. Sollen die Daten in die Cloud hochgeladen werden? (Du bist aktuell offline – der Upload wird vorgemerkt und startet automatisch bei Empfang.)"
+            : "Das Spiel wird in der Historie archiviert und die Gesamtstatistik geöffnet. Sollen die Daten jetzt in die Cloud hochgeladen werden?";
+        showChoiceConfirm(
+            "Spiel beenden & speichern?",
+            subtext,
+            {
+                okLabel: isOffline ? '☁️ Ja, für Cloud-Upload vormerken' : '⬆️ Ja, in Cloud hochladen',
+                okClass: 'btn-green btn-large',
+                onOk: () => finalizeFinishGame(true, false),
+                altLabel: '💾 Nein, nur lokal speichern',
+                altClass: 'btn-primary btn-large',
+                onAlt: () => finalizeFinishGame(false, true),
+                cancelLabel: 'Abbrechen'
+            }
+        );
+        return;
+    }
+
     showConfirm(
         "Spiel beenden & speichern?",
-        `Das Spiel wird in der Historie archiviert und die Gesamtstatistik geöffnet.${ghNote}`,
-        () => {
-            archiveCurrentGame();
-            state.currentGame = null;
-            saveState();
-            showView('setup');
-            updatePlayerOptions();
-            openStatsModal();
-            triggerAutoPushIfEnabled('Spielende');
-        }
+        "Das Spiel wird in der Historie archiviert und die Gesamtstatistik geöffnet.",
+        () => finalizeFinishGame(false, false)
     );
 }
 
@@ -7184,15 +7294,21 @@ function markPendingGitHubPush(reason = 'Änderung') {
     persistGitHubSyncConfig(cfg);
 }
 
-function triggerAutoPushIfEnabled(reason = 'Spielende') {
+function uploadGameDataToCloud(reason = 'Spielende') {
     const cfg = getGitHubSyncConfig();
-    if (!isGitHubSyncConfigured(cfg) || !cfg.autoPushOnFinish) return;
+    if (!isGitHubSyncConfigured(cfg)) return;
     markPendingGitHubPush(reason);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        showSyncToast('📡 Offline – lokal gesichert. Upload nach GitHub erfolgt automatisch bei Empfang.', 4500);
+        showSyncToast('📡 Offline – lokal gesichert. Upload in die Cloud erfolgt automatisch bei Empfang.', 4500);
         return;
     }
     flushPendingGitHubPush({ auto: true, reason });
+}
+
+function triggerAutoPushIfEnabled(reason = 'Spielende') {
+    const cfg = getGitHubSyncConfig();
+    if (!isGitHubSyncConfigured(cfg) || !cfg.autoPushOnFinish) return;
+    uploadGameDataToCloud(reason);
 }
 
 async function flushPendingGitHubPush({ manual = false, auto = false, reason = '' } = {}) {
