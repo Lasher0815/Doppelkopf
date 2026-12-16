@@ -229,31 +229,112 @@ body, html {
     gap: 16px;
 }
 
-/* Buttons */
+/* Buttons (ReiseCockpit-Design) */
 button {
-    border: none;
-    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    border-radius: 10px;
     padding: 10px 14px;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: transform 0.1s, opacity 0.2s;
+    transition: filter 0.12s ease, transform 0.08s ease, opacity 0.12s ease;
     white-space: nowrap;
 }
 
-button:active {
-    transform: scale(0.96);
+button:hover:not(:disabled) {
+    filter: brightness(1.05);
 }
 
-.btn-primary { background-color: var(--primary); color: white; }
-.btn-secondary { background-color: var(--bg-main); color: var(--text-main); }
-.btn-accent { background-color: var(--accent); color: white; }
-.btn-green { background-color: var(--success); color: white; }
-.btn-large { flex: 1; padding: 18px; font-size: 18px; }
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 18%, #0284c7 65%, #0369a1 100%);
+    color: #ffffff;
+    border-color: #075985;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+[data-theme="dark"] .btn-primary {
+    background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 22%, #0284c7 72%, #0369a1 100%);
+    color: #ffffff;
+    border-color: #0c4a6e;
+}
+
+.btn-green {
+    background: linear-gradient(180deg, #34d399 0%, #10b981 18%, #059669 65%, #047857 100%);
+    color: #ffffff;
+    border-color: #065f46;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+[data-theme="dark"] .btn-green {
+    border-color: #064e3b;
+}
+
+.btn-accent {
+    background: linear-gradient(180deg, #fb923c 0%, #f97316 18%, #ea580c 65%, #c2410c 100%);
+    color: #ffffff;
+    border-color: #9a3412;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+[data-theme="dark"] .btn-accent {
+    border-color: #7c2d12;
+}
+
+.btn-secondary {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 45%, #e2e8f0 100%);
+    color: var(--text-main);
+    border: 1px solid #cbd5e1;
+}
+.btn-secondary:hover:not(:disabled) {
+    filter: brightness(0.97);
+}
+[data-theme="dark"] .btn-secondary {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 65%, #0f172a 100%);
+    color: var(--text-main);
+    border-color: #475569;
+}
+[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.btn-danger {
+    background: linear-gradient(180deg, #f87171 0%, #ef4444 18%, #dc2626 65%, #b91c1c 100%);
+    color: #ffffff;
+    border-color: #991b1b;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+[data-theme="dark"] .btn-danger {
+    border-color: #7f1d1d;
+}
+
+.btn-danger-outline {
+    color: var(--danger) !important;
+    border-color: rgba(220, 38, 38, 0.48) !important;
+    font-weight: 700;
+}
+
+.btn-large {
+    flex: 1;
+    padding: 14px 18px;
+    font-size: 16px;
+    border-radius: 12px;
+}
+
+.btn-sm {
+    padding: 7px 11px;
+    font-size: 12.5px;
+    border-radius: 8px;
+}
 
 /* Board View */
 .board-header {
@@ -301,6 +382,11 @@ button:active {
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+}
+.rot-rumm-pending {
+    border: 2px solid #ef4444 !important;
+    background: rgba(239, 68, 68, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
 }
 
 /* Table */
@@ -436,6 +522,7 @@ th {
 
 .close-btn {
     background: none;
+    border: none;
     font-size: 32px;
     padding: 0;
     color: var(--text-muted);
@@ -1269,7 +1356,7 @@ th {
                         <button class="btn-green" onclick="cycleDealer()" title="Geber wechseln">
                             <svg viewBox="0 0 448 512" style="width: 16px; height: 16px; fill: currentColor; vertical-align: middle; margin-right: 6px;"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7c0-98.5-79.8-178.3-178.3-178.3H178.3z"/></svg> <span id="board-dealer-name">?</span>
                         </button>
-                        <button class="btn-secondary" onclick="triggerRotRumm()" title="Neue Bockrunde (Rot-rumm)">
+                        <button id="rot-rumm-btn" class="btn-secondary" onclick="triggerRotRumm()" title="Neue Bockrunde ab nächstem Spiel (Rot-rumm)">
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: #ff0000; vertical-align: middle;"><path d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/></svg>
                         </button>
                         <div class="game-info">
@@ -1473,15 +1560,15 @@ th {
                     <div>
                         <h4 style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">Spieler am Tisch</h4>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openAddPlayerModal();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); openAddPlayerModal();">
                                 <svg viewBox="0 0 640 512" style="width: 18px; height: 18px; fill: var(--primary); flex-shrink: 0;"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM504 312V248H440c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V136c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H552v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg>
                                 <span>Spieler hinzufügen</span>
                             </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openRemovePlayerModal();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); openRemovePlayerModal();">
                                 <svg viewBox="0 0 640 512" style="width: 18px; height: 18px; fill: var(--danger); flex-shrink: 0;"><path d="M352 128a128 128 0 1 0 -256 0 128 128 0 1 0 256 0zM178.3 304C79.8 304 0 383.8 0 482.3c0 16.4 13.3 29.7 29.7 29.7H326.7c16.4 0 29.7-13.3 29.7-29.7c0-98.5-79.8-178.3-178.3-178.3zM448 160c0-8.8 7.2-16 16-16h144c8.8 0 16 7.2 16 16s-7.2 16-16 16H464c-8.8 0-16-7.2-16-16z"/></svg>
                                 <span>Spieler entfernen</span>
                             </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openReorderPlayersModal('board');">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); openReorderPlayersModal('board');">
                                 <svg viewBox="0 0 320 512" style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;"><path d="M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z"/></svg>
                                 <span>Spieler anordnen</span>
                             </button>
@@ -1490,24 +1577,24 @@ th {
                     <div>
                         <h4 style="margin: 0 0 12px; font-size: 13px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">Spiel & Einstellungen</h4>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openDataSyncModal();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); openDataSyncModal();">
                                 <svg viewBox="0 0 640 512" style="width: 18px; height: 18px; fill: var(--primary); flex-shrink: 0;"><path d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-217c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l39-39V392c0 13.3 10.7 24 24 24s24-10.7 24-24V257.9l39 39c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0l-80 80z"/></svg>
                                 <span>GitHub-Sync</span>
                                 <span id="menu-sync-dot" class="sync-dot" style="margin-left: auto;"></span>
                             </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="toggleTheme();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="toggleTheme();">
                                 <svg viewBox="0 0 384 512" style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;"><path d="M223.5 32C100 32 0 132.3 0 256S100 480 223.5 480c60.6 0 115.5-24.2 155.8-63.4c5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6c-96.9 0-175.5-78.8-175.5-176c0-65.8 36-123.1 89.3-153.3c6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"/></svg>
                                 <span>Farbschema wechseln</span>
                             </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); openHelpModal();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); openHelpModal();">
                                 <svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: currentColor; flex-shrink: 0;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3h58.3c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24V250.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1H222.6c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg>
                                 <span>Spielregeln & Hilfe</span>
                             </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); confirmFinishGame();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); confirmFinishGame();">
                                 <svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: #4caf50; flex-shrink: 0;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg>
                                 <span>Spiel beenden & speichern</span>
                             </button>
-                            <button class="btn-secondary" style="justify-content: flex-start; padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--border);" onclick="closeBoardMenuModal(); confirmNewGame();">
+                            <button class="btn-secondary" style="justify-content: flex-start; padding: 13px 15px;" onclick="closeBoardMenuModal(); confirmNewGame();">
                                 <svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: var(--accent); flex-shrink: 0;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg>
                                 <span>Neues Spiel starten</span>
                             </button>
@@ -1571,7 +1658,7 @@ th {
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3h58.3c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24V250.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1H222.6c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></svg> <span><strong>Hilfe:</strong> Öffnet diese Spielanleitung.</span>
                             <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM232 344V280H168c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V168c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H280v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg> <span><strong>Neu:</strong> Startet ein komplett neues Spiel.</span>
                             <svg viewBox="0 0 384 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M223.5 32C100 32 0 132.3 0 256S100 480 223.5 480c60.6 0 115.5-24.2 155.8-63.4c5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6c-96.9 0-175.5-78.8-175.5-176c0-65.8 36-123.1 89.3-153.3c6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"/></svg> <span><strong>Theme:</strong> Wechselt zwischen hellem und dunklem Design.</span>
-                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: #ff0000;"><path d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/></svg> <span><strong>Herz:</strong> Rot rumm - Fügt eine komplette Runde Böcke hinzu.</span>
+                            <svg viewBox="0 0 512 512" style="width: 16px; height: 16px; fill: #ff0000;"><path d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/></svg> <span><strong>Herz (Rot-rumm):</strong> Merkt eine komplette Bockrunde ab dem <strong>nächsten Spiel</strong> vor (die laufende Runde zählt noch normal; Anzeige z. B. <code>0 (+4)</code>). Erneutes Tippen fragt nach, ob die vorgemerkte Bockrunde wieder entfernt werden soll.</span>
                             <svg viewBox="0 0 640 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M352 128a128 128 0 1 0 -256 0 128 128 0 1 0 256 0zM178.3 304C79.8 304 0 383.8 0 482.3c0 16.4 13.3 29.7 29.7 29.7H326.7c16.4 0 29.7-13.3 29.7-29.7c0-98.5-79.8-178.3-178.3-178.3zM448 160c0-8.8 7.2-16 16-16h144c8.8 0 16 7.2 16 16s-7.2 16-16 16H464c-8.8 0-16-7.2-16-16z"/></svg> <span><strong>Entfernen:</strong> Spieler ausscheiden lassen. Punktestand bleibt erhalten, der Spieler gibt aber nicht mehr und verringert die Anzahl zukünftiger Bockrunden.</span>
                             <svg viewBox="0 0 640 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM504 312V248H440c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V136c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H552v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg> <span><strong>Hinzufügen:</strong> Neuen Spieler während des Spiels aufnehmen. Er wird ab sofort bei Geber-Rotation und Bockrunden berücksichtigt.</span>
                             <svg viewBox="0 0 320 512" style="width: 16px; height: 16px; fill: currentColor;"><path d="M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z"/></svg> <span><strong>Anordnen:</strong> Sitzreihenfolge bzw. Anordnung der Spieler am Tisch ändern.</span>
@@ -1586,10 +1673,42 @@ th {
                             <code>An:u30</code> = Angesagt keine 30 | <code>Ge:u60</code> = Gespielt keine 60<br>
                             <code>Karl</code> = Karlchen | <code>2xF</code> = 2 Füchse gefangen | <code>1xV</code> = 1 Volles
                         </div>
+
+                        <div style="margin-top: 22px;">
+                            <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">📊 Statistik &amp; Auswertungen</h4>
+                            <p style="margin: 0 0 10px; font-size: 13.5px; color: var(--text-muted);">
+                                Jeder Spielabend wird mit seinem <strong>Startdatum</strong> gespeichert und bleibt als <em>Laufend</em> markiert, bis er über <em>Spiel beenden &amp; speichern</em> (oder durch Start eines neuen Spiels) abgeschlossen wird. Über den <strong>Zeitraum-Filter</strong> (<em>Alle Abende</em>, <em>Letzte 5 / 10 Abende</em> oder nach <em>Jahr</em>) lassen sich alle 4 Statistik-Tabs gezielt auswerten. Einzelne Spielabende können über <strong>🗑️</strong> gelöscht werden – alle Statistiken aktualisieren sich sofort.
+                            </p>
+                            <ul style="padding-left: 18px; margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px;">
+                                <li><strong>Spielabend:</strong> Vollständiger Rundenverlauf jedes Spielabends mit Einzel- und Gesamtpunkten genau wie am Spielbrett.</li>
+                                <li><strong>Statistik Abend:</strong> Zusammenfassung pro Abend (inkl. Spieler-Filter, Re-/Kontra-Verhältnis, 🦊 Füchse, 🃏 Karlchen, 💎 Volles) sowie ein <strong>Punkteverlauf-Diagramm</strong> über alle Runden. <em>Tipp:</em> Tippe einen Spielernamen in der Legende an, um dessen Kurve hervorzuheben.</li>
+                                <li><strong>Rangliste:</strong> Gesamtauswertung mit <strong>sortierbaren Spalten</strong> (Klick auf beliebige Spaltenüberschrift wie <em>Punkte</em>, <em>Ø / Abend</em>, <em>Ø / Rd.</em>, <em>Siegquote</em>, <em>Tagessiege</em>, <em>Solo</em>, <em>Beste / Tiefste Runde</em> oder Sonderpunkte), <strong>Saisonverlauf-Diagramm</strong> (umschaltbar zwischen <em>Kumuliert</em> und <em>Pro Abend</em>) sowie den wichtigsten <strong>Rekord-Karten</strong>:
+                                    <ul style="padding-left: 18px; margin-top: 4px;">
+                                        <li>🥇 <strong>Tagessieger-König</strong>, 👑 <strong>Solo-König</strong>, 🦊 <strong>Fuchsjäger</strong>, 🃏 <strong>Karlchen-Meister</strong>, 💎 <strong>Volles-Sammler</strong>, 💥 <strong>Rekord-Runde</strong></li>
+                                        <li>🔥 <strong>Längste Serie</strong> (meiste gewonnene Runden am Stück) &amp; 🐂 <strong>Bockrunden-König</strong> (meiste Punkte in Bockrunden)</li>
+                                        <li>🏮 <strong>Rote Laterne</strong> (meiste letzte Plätze) &amp; 💀 <strong>Bitterste Runde</strong> (höchster Einzelverlust)</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Spalte „Form“:</strong> Zeigt die letzten bis zu <strong>5 Spielabende</strong> als farbige Punkte (links = älter, rechts = neuester Abend: 🟢 Plus, ⚪ 0 Punkte, 🔴 Minus; Tooltip mit Datum &amp; Punkten) sowie einen <strong>Tendenzpfeil</strong> der letzten bis zu 3 Abende (<strong>↗</strong> positiv, <strong>→</strong> ausgeglichen, <strong>↘</strong> negativ).</li>
+                                <li><strong>💰 Kasse / Einsatz (optional):</strong> Über die Checkbox in der Rangliste zuschaltbar (mit einstellbarem <em>Cent / Punkt</em>-Wert). Zeigt die Euro-Bilanz je Spieler und das gesamte Ausgleichsvolumen.</li>
+                                <li><strong>🎯 Spezial (ein- &amp; ausklappbare Abschnitte):</strong>
+                                    <ul style="padding-left: 18px; margin-top: 4px;">
+                                        <li><strong>🤝 Dream-Team &amp; 😈 Angstgegner:</strong> Erfolgreichste bzw. unglücklichste Partner-Duos im 2-gegen-2 sowie pro Spieler der Angstgegner und Lieblingsgegner.</li>
+                                        <li><strong>⚖️ Re- vs. Kontra-Bilanz:</strong> Siegquote und Punkte je Partei (Normalspiel &amp; Hochzeit) inkl. Einordnung (<em>🛡️ Kontra-Jäger</em>, <em>👑 Re-Stärke</em> oder <em>⚖️ Ausgeglichen</em>).</li>
+                                        <li><strong>👑 Solo-Aufschlüsselung:</strong> Auswertung je Solo-Art mit Erfolgsquote, Ø Punkten und bestem Solisten.</li>
+                                        <li><strong>🔥 Bockrunden-Spezialist:</strong> Siege, Quote und Gesamtpunkte in doppelten Bockrunden.</li>
+                                        <li><strong>📣 Ansagen-Bilanz:</strong> Durchgebrachte vs. verlorene Re-/Kontra- und Stufen-Ansagen inkl. <em>🎯 Ansagen-König</em> und <em>🎲 Verzockt-Award</em>.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+
                         <div style="margin-top: 20px;">
-                            <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">GitHub-Sync</h4>
-                            <ul style="list-style: none; padding: 0;">
-                                <li><strong>☁️ GitHub-Sync (Privates Repo):</strong> Synchronisiert deine Daten direkt über die GitHub REST API mit einem separaten <strong>privaten</strong> GitHub-Repository (über einen Fine-Grained Personal Access Token). Beim Öffnen der App wird automatisch der aktuelle Stand geladen; beim Beenden oder Löschen eines Spielabends wird automatisch nach GitHub gespeichert (offline vorgemerkt und automatisch nachgeholt, sobald wieder Netz da ist). Per <strong>QR-Code / Einrichtungslink</strong> richtet sich der Sync beim Öffnen automatisch ein.</li>
+                            <h4 style="border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px;">☁️ GitHub-Sync &amp; Offline-Betrieb</h4>
+                            <ul style="list-style: none; padding: 0; margin: 0;">
+                                <li><strong>Privates Daten-Repo:</strong> Synchronisiert deine Spielstände direkt über die GitHub REST API mit einem separaten <strong>privaten</strong> Repository (via Fine-Grained Personal Access Token). Beim Öffnen der App werden Daten automatisch verlustfrei von der Cloud geladen; beim Beenden oder Löschen eines Spielabends werden sie automatisch in der Cloud gesichert.</li>
+                                <li style="margin-top: 6px;"><strong>Offline-fähig:</strong> Ohne Internet bleiben alle Änderungen lokal in <code>localStorage</code> &amp; <code>IndexedDB</code> sicher gespeichert und werden automatisch hochgeladen, sobald wieder Empfang besteht.</li>
+                                <li style="margin-top: 6px;"><strong>Schnelle Einrichtung:</strong> Beim Öffnen oder Einfügen eines <strong>QR-Codes / Einrichtungslinks</strong> richtet sich GitHub-Sync automatisch ein und speichert die Zugangsdaten dauerhaft.</li>
                             </ul>
                         </div>
                     </section>
@@ -1733,32 +1852,38 @@ th {
                             <div class="sync-toggle-list">
                                 <label class="sync-toggle-row" for="gh-auto-pull">
                                     <input type="checkbox" id="gh-auto-pull" checked onchange="saveGitHubAutoSyncPrefs()">
-                                    <span><strong>Beim App-Start automatisch laden</strong> (stilles Pull &amp; Merge)</span>
+                                    <span><strong>Beim App-Start automatisch von Cloud laden</strong> (verlustfrei zusammenführen)</span>
                                 </label>
                                 <label class="sync-toggle-row" for="gh-auto-push">
                                     <input type="checkbox" id="gh-auto-push" checked onchange="saveGitHubAutoSyncPrefs()">
-                                    <span><strong>Beim Spielende &amp; Löschen automatisch speichern</strong> (Merge &amp; Push, offline vorgemerkt)</span>
+                                    <span><strong>Beim Spielende &amp; Löschen automatisch in Cloud sichern</strong> (offline vorgemerkt)</span>
                                 </label>
                             </div>
                             <p style="margin: 0 0 10px; font-size: 13px; color: var(--text-muted); line-height: 1.45;">
-                                Empfohlener Ablauf bei manuellem Sync: <strong>Merge &amp; Push</strong> holt zuerst den neuesten Stand aus dem privaten Daten-Repo, führt ihn lokal zusammen und lädt das kombinierte Ergebnis sicher hoch.
+                                Empfohlener Ablauf bei manuellem Abgleich: <strong>Daten in Cloud sichern</strong> holt zuerst den neuesten Stand aus der Cloud, führt ihn lokal zusammen und speichert das kombinierte Ergebnis sicher zurück.
                             </p>
                             <div class="sync-btn-row">
-                                <button type="button" class="btn-primary" id="btn-gh-pull-merge" onclick="confirmGitHubPullMerge()" title="Lädt den Stand von GitHub und führt ihn verlustfrei mit den lokalen Daten zusammen (verändert GitHub nicht)">
-                                    ⬇️ Pull &amp; Merge
+                                <button type="button" class="btn-primary" id="btn-gh-pull-merge" onclick="confirmGitHubPullMerge()" title="Lädt den Stand aus der Cloud und führt ihn verlustfrei mit den lokalen Daten zusammen (verändert die Cloud nicht)">
+                                    ⬇️ Daten von Cloud laden
                                 </button>
-                                <button type="button" class="btn-green" id="btn-gh-merge-push" onclick="confirmGitHubMergePush()" title="Lädt zuerst von GitHub, führt lokal zusammen und lädt das kombinierte Ergebnis sicher hoch">
-                                    ⬆️ Merge &amp; Push
-                                </button>
-                            </div>
-                            <div class="sync-btn-row" style="margin-top: 8px;">
-                                <button type="button" class="btn-secondary" id="btn-gh-pull-replace" style="border: 1px solid var(--border); font-size: 13px;" onclick="syncGitHubPullReplace()">
-                                    ⬇️ Remote komplett übernehmen
-                                </button>
-                                <button type="button" class="btn-secondary" id="btn-gh-push-force" style="border: 1px solid var(--border); font-size: 13px; color: var(--accent);" onclick="syncGitHubPushOverwrite()">
-                                    ⬆️ Lokal direkt überschreiben
+                                <button type="button" class="btn-green" id="btn-gh-merge-push" onclick="confirmGitHubMergePush()" title="Lädt zuerst aus der Cloud, führt lokal zusammen und speichert das kombinierte Ergebnis sicher in der Cloud">
+                                    ⬆️ Daten in Cloud sichern
                                 </button>
                             </div>
+                            <details style="margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 8px;">
+                                <summary style="cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--text-muted); padding: 4px 0;">⚠️ Erweitert: Stand komplett ersetzen (ohne Abgleich)</summary>
+                                <p style="margin: 6px 0 8px; font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+                                    Nur für Ausnahmefälle: Ersetzt eine Seite 1:1 durch die andere, ohne vorher zusammenzuführen.
+                                </p>
+                                <div class="sync-btn-row" style="margin-top: 4px;">
+                                    <button type="button" class="btn-secondary btn-sm" id="btn-gh-pull-replace" onclick="syncGitHubPullReplace()">
+                                        ⬇️ Cloud-Stand komplett übernehmen
+                                    </button>
+                                    <button type="button" class="btn-secondary btn-sm btn-danger-outline" id="btn-gh-push-force" onclick="syncGitHubPushOverwrite()">
+                                        ⬆️ Cloud direkt überschreiben
+                                    </button>
+                                </div>
+                            </details>
                             <div id="gh-action-log" style="margin-top: 12px; font-size: 12.5px; color: var(--text-muted); display: none;"></div>
                         </div>
 
@@ -2313,11 +2438,15 @@ function deleteLastRound() {
             state.currentGame.currentDealerIdx = lastRound.dealerIdx;
 
             // Revert Bock
-            if (lastRound.triggeredBock) {
-                state.currentGame.bockRoundsRemaining -= state.currentGame.players.length;
-            }
+            const addedToRevert = Number.isFinite(Number(lastRound.addedBockRounds))
+                ? Number(lastRound.addedBockRounds)
+                : (lastRound.triggeredBock ? state.currentGame.players.filter(p => p.isActive).length : 0);
+            state.currentGame.bockRoundsRemaining = Math.max(0, (state.currentGame.bockRoundsRemaining || 0) - addedToRevert);
             if (lastRound.bock) {
                 state.currentGame.bockRoundsRemaining++;
+            }
+            if (Number(lastRound.rotRummBockRounds || 0) > 0) {
+                state.currentGame.pendingBockRounds = Number(lastRound.rotRummBockRounds);
             }
 
             saveState();
@@ -2358,6 +2487,7 @@ function initGame() {
         players: names.map(name => ({ name, score: 0, isActive: true })),
         rounds: [],
         bockRoundsRemaining: 0,
+        pendingBockRounds: 0,
         currentDealerIdx: 0,
         createdAt: new Date().toISOString()
     };
@@ -2720,18 +2850,38 @@ function applyPlayerReorder() {
 
 function triggerRotRumm() {
     if (!state.currentGame) return;
+    const pending = Number(state.currentGame.pendingBockRounds || 0);
+    if (pending > 0) {
+        showConfirm(
+            "Vorgemerkte Böcke entfernen?",
+            `Für das nächste Spiel sind aktuell ${pending} Bockspiele (Rot-rumm) vorgemerkt. Sollen diese wieder entfernt werden?`,
+            () => {
+                state.currentGame.pendingBockRounds = 0;
+                saveState();
+                renderBoard();
+                showSyncToast('❤️ Vorgemerkte Bockrunde entfernt');
+            }
+        );
+        return;
+    }
     const activeCount = state.currentGame.players.filter(p => p.isActive).length;
-    showConfirm("neue Böcke ?", `Es wird eine komplette Bockrunde (${activeCount} Spiele) hinzugefügt.`, () => {
-        state.currentGame.bockRoundsRemaining += activeCount;
-        saveState();
-        renderBoard();
-    });
+    showConfirm(
+        "Neue Böcke ab nächstem Spiel?",
+        `Es wird eine komplette Bockrunde (${activeCount} Spiele) für das nächste Spiel vorgemerkt. Die aktuelle Runde zählt noch unverändert.`,
+        () => {
+            state.currentGame.pendingBockRounds = activeCount;
+            saveState();
+            renderBoard();
+            showSyncToast(`❤️ +${activeCount} Böcke ab nächstem Spiel vorgemerkt`);
+        }
+    );
 }
 
 function resetBockRounds() {
     if (!state.currentGame) return;
-    showConfirm("Böcke löschen?", "Alle verbleibenden Bockrunden werden auf 0 gesetzt.", () => {
+    showConfirm("Böcke löschen?", "Alle laufenden und vorgemerkten Bockrunden werden auf 0 gesetzt.", () => {
         state.currentGame.bockRoundsRemaining = 0;
+        state.currentGame.pendingBockRounds = 0;
         saveState();
         renderBoard();
     });
@@ -2741,14 +2891,29 @@ function renderBoard() {
     const game = state.currentGame;
     if (!game) return;
 
-    // Bock Status
+    // Bock Status (inkl. ab nächstem Spiel vorgemerkte Rot-rumm-Böcke)
+    const activeBock = Number(game.bockRoundsRemaining || 0);
+    const pendingBock = Number(game.pendingBockRounds || 0);
     const bockBadge = document.getElementById('bock-status');
     const bockResetBtn = document.getElementById('bock-reset-btn');
+    const rotRummBtn = document.getElementById('rot-rumm-btn');
     if (bockBadge) {
         bockBadge.style.display = 'inline-flex';
-        document.getElementById('bock-remaining').textContent = game.bockRoundsRemaining || 0;
+        const bockRemainingEl = document.getElementById('bock-remaining');
+        if (bockRemainingEl) {
+            bockRemainingEl.textContent = pendingBock > 0 ? `${activeBock} (+${pendingBock})` : String(activeBock);
+        }
+        bockBadge.title = pendingBock > 0
+            ? `${activeBock} laufende Böcke, +${pendingBock} ab nächstem Spiel vorgemerkt (Rot-rumm)`
+            : `${activeBock} verbleibende Bockspiele`;
     }
-    if (game.bockRoundsRemaining > 0) {
+    if (rotRummBtn) {
+        rotRummBtn.classList.toggle('rot-rumm-pending', pendingBock > 0);
+        rotRummBtn.title = pendingBock > 0
+            ? `Rot-rumm vorgemerkt (+${pendingBock} ab nächstem Spiel) – erneut tippen zum Entfernen`
+            : 'Neue Bockrunde ab nächstem Spiel (Rot-rumm)';
+    }
+    if (activeBock > 0 || pendingBock > 0) {
         if (bockResetBtn) bockResetBtn.style.display = 'inline-flex';
     } else {
         if (bockResetBtn) bockResetBtn.style.display = 'none';
@@ -3169,18 +3334,23 @@ function submitPadRound() {
         // 2) Wenn Re angesagt wurde und die Kontrapartei gewinnt oder wenn Kontra angesagt wurde und die Re-Partei gewinnt
         autoBock = (ann.re && ann.kontra) || (ann.re && roundData.winner === 'Kontra') || (ann.kontra && roundData.winner === 'Re');
     }
-    roundData.triggeredBock = document.getElementById('pad-trigger-bock').checked || autoBock;
+    const triggerFromRound = document.getElementById('pad-trigger-bock').checked || autoBock;
+    const pendingRotRumm = Number(state.currentGame.pendingBockRounds || 0);
+    const activeCountForBock = state.currentGame.players.filter(p => p.isActive).length;
+    const addedFromTrigger = triggerFromRound ? activeCountForBock : 0;
+
+    roundData.triggeredBock = triggerFromRound;
+    roundData.rotRummBockRounds = pendingRotRumm;
+    roundData.addedBockRounds = addedFromTrigger + pendingRotRumm;
 
     state.currentGame.rounds.push(roundData);
     cycleDealer();
 
-    if (state.currentGame.bockRoundsRemaining > 0) {
+    if ((state.currentGame.bockRoundsRemaining || 0) > 0) {
         state.currentGame.bockRoundsRemaining--;
     }
-    if (roundData.triggeredBock) {
-        const activeCount = state.currentGame.players.filter(p => p.isActive).length;
-        state.currentGame.bockRoundsRemaining += activeCount;
-    }
+    state.currentGame.bockRoundsRemaining = (state.currentGame.bockRoundsRemaining || 0) + addedFromTrigger + pendingRotRumm;
+    state.currentGame.pendingBockRounds = 0;
 
     saveState();
     renderBoard();
@@ -6167,7 +6337,7 @@ async function githubApiRequest(endpoint, options = {}, cfg = getGitHubSyncConfi
         if (resp.status === 401) hint = ' (Token ungültig oder abgelaufen)';
         else if (resp.status === 403) hint = ' (Keine Berechtigung – prüfe Fine-Grained Token: Contents Read & Write)';
         else if (resp.status === 404) hint = ' (Repo, Branch oder Datei nicht gefunden)';
-        else if (resp.status === 409) hint = ' (Versionskonflikt – bitte zuerst Pull & Merge ausführen)';
+        else if (resp.status === 409) hint = ' (Versionskonflikt – bitte zuerst „Daten von Cloud laden“ ausführen)';
         const err = new Error(`${apiMsg}${hint}`);
         err.status = resp.status;
         err.apiData = data;
@@ -6278,9 +6448,9 @@ function confirmGitHubPullMerge() {
         </div>
     `;
     showRichConfirm(
-        '⬇️ Pull & Merge ausführen?',
+        '⬇️ Daten von Cloud laden?',
         infoHtml,
-        '⬇️ Laden & Zusammenführen',
+        '⬇️ Daten von Cloud laden',
         () => { syncGitHubPullMerge(); }
     );
 }
@@ -6302,26 +6472,26 @@ async function syncGitHubPullMerge({ silent = false, auto = false } = {}) {
     try {
         const remote = await githubGetRemoteData(cfg);
         if (!remote.exists) {
-            setGitHubActionLog(`ℹ️ Noch keine Datei "${cfg.path}" im Repo vorhanden. Nutze "Merge & Push" für den ersten Upload.`, false);
+            setGitHubActionLog(`ℹ️ Noch keine Datei "${cfg.path}" in der Cloud vorhanden. Nutze „Daten in Cloud sichern“ für den ersten Upload.`, false);
             return false;
         }
         const stats = mergeBackupIntoState(remote.data);
         const latestCfg = getGitHubSyncConfig();
         latestCfg.lastSyncAt = new Date().toISOString();
-        latestCfg.lastSyncAction = auto ? 'Auto-Pull & Merge' : 'Pull & Merge';
+        latestCfg.lastSyncAction = auto ? 'Automatisch von Cloud geladen' : 'Daten von Cloud geladen';
         latestCfg.lastRemoteSha = remote.sha;
         persistGitHubSyncConfig(latestCfg);
         const summary = formatMergeSummaryText(stats);
-        setGitHubActionLog(`✅ ${auto ? 'Auto-Pull' : 'Pull & Merge'} abgeschlossen: ${summary}`, false);
+        setGitHubActionLog(`✅ ${auto ? 'Automatisch geladen' : 'Daten von Cloud geladen'}: ${summary}`, false);
         if (!silent || hasMergeStatsChanges(stats)) {
-            showSyncToast(`⬇️ ${auto ? 'GitHub-Stand geladen' : 'Pull & Merge'}: ${summary}`, 4500);
+            showSyncToast(`⬇️ Daten von Cloud geladen: ${summary}`, 4500);
         }
         ok = true;
         return true;
     } catch (err) {
-        setGitHubActionLog(`❌ Pull fehlgeschlagen: ${err.message}`, true);
+        setGitHubActionLog(`❌ Laden aus Cloud fehlgeschlagen: ${err.message}`, true);
         if (!silent && !err.isOffline) {
-            showSyncToast(`❌ Pull fehlgeschlagen: ${err.message}`, 4500);
+            showSyncToast(`❌ Laden fehlgeschlagen: ${err.message}`, 4500);
         }
         return false;
     } finally {
@@ -6372,7 +6542,7 @@ async function syncGitHubPullReplace() {
             }
         );
     } catch (err) {
-        setGitHubActionLog(`❌ Pull fehlgeschlagen: ${err.message}`, true);
+        setGitHubActionLog(`❌ Laden aus Cloud fehlgeschlagen: ${err.message}`, true);
         setGitHubSyncBusy(false);
     }
 }
@@ -6399,9 +6569,9 @@ function confirmGitHubMergePush() {
         </div>
     `;
     showRichConfirm(
-        '⬆️ Merge & Push ausführen?',
+        '⬆️ Daten in Cloud sichern?',
         infoHtml,
-        '⬆️ Zusammenführen & Hochladen',
+        '⬆️ Daten in Cloud sichern',
         () => { syncGitHubMergePush(); }
     );
 }
@@ -6490,19 +6660,19 @@ async function syncGitHubMergePush({ silent = false, auto = false, reason = '' }
 
         const latestCfg = getGitHubSyncConfig();
         latestCfg.lastSyncAt = new Date().toISOString();
-        latestCfg.lastSyncAction = auto ? (reason ? `Auto-Sync (${reason})` : 'Auto-Merge & Push') : 'Merge & Push';
+        latestCfg.lastSyncAction = auto ? (reason ? `Automatisch gesichert (${reason})` : 'Automatisch in Cloud gesichert') : 'Daten in Cloud gesichert';
         latestCfg.lastRemoteSha = putRes && putRes.content ? putRes.content.sha : lastRemoteSha;
         latestCfg.pendingPush = false;
         latestCfg.pendingPushReason = '';
         latestCfg.pendingPushAt = null;
         persistGitHubSyncConfig(latestCfg);
 
-        setGitHubActionLog(`✅ ${auto ? 'Auto-Sync' : 'Merge & Push'} erfolgreich! (${mergeInfo})`, false);
+        setGitHubActionLog(`✅ ${auto ? 'Automatisch gesichert' : 'Daten in Cloud gesichert'}! (${mergeInfo})`, false);
         if (!silent) {
             const isDeleteReason = /gelöscht|geleert/i.test(reason || '');
             const toastText = auto
-                ? (isDeleteReason ? '☁️ Löschung auf GitHub synchronisiert ✓' : '☁️ Spielstand auf GitHub gespeichert ✓')
-                : '⬆️ Erfolgreich zu GitHub synchronisiert';
+                ? (isDeleteReason ? '☁️ Löschung in Cloud gesichert ✓' : '☁️ Spielstand in Cloud gesichert ✓')
+                : '⬆️ Daten erfolgreich in Cloud gesichert';
             showSyncToast(toastText, 4000);
         }
         return true;
@@ -6510,7 +6680,7 @@ async function syncGitHubMergePush({ silent = false, auto = false, reason = '' }
         if (auto) {
             markPendingGitHubPush(reason || cfg.pendingPushReason || 'Änderung');
         }
-        setGitHubActionLog(`❌ Merge & Push fehlgeschlagen: ${err.message}`, true);
+        setGitHubActionLog(`❌ Sichern in Cloud fehlgeschlagen: ${err.message}`, true);
         if (!silent) {
             showSyncToast(
                 auto
