@@ -1619,6 +1619,21 @@ function startDoppelkopfApp() {
     initDataAndSync();
 }
 
+function getGameStartDateIso(game) {
+    if (!game || typeof game !== 'object') return new Date().toISOString();
+    if (game.createdAt && Number.isFinite(Date.parse(game.createdAt))) {
+        return game.createdAt;
+    }
+    if (Array.isArray(game.rounds) && game.rounds.length > 0) {
+        const firstRoundWithTs = game.rounds.find(r => r && r.timestamp && Number.isFinite(Date.parse(r.timestamp)));
+        if (firstRoundWithTs) return firstRoundWithTs.timestamp;
+    }
+    if (game.endedAt && Number.isFinite(Date.parse(game.endedAt))) {
+        return game.endedAt;
+    }
+    return new Date().toISOString();
+}
+
 function getKnownPlayerEntries() {
     const map = new Map();
     const upsert = (rawName, playedGameId = null, gameTs = 0) => {
@@ -1641,7 +1656,7 @@ function getKnownPlayerEntries() {
     const collectGame = (game, fallbackId) => {
         if (!game || typeof game !== 'object') return;
         const gid = game.id ? String(game.id) : String(fallbackId);
-        const ts = Date.parse(game.endedAt || game.createdAt || '') || 0;
+        const ts = Date.parse(getGameStartDateIso(game)) || 0;
         const hasRounds = Array.isArray(game.rounds) && game.rounds.length > 0;
         (game.players || []).forEach(p => {
             if (p && p.name) upsert(p.name, hasRounds ? gid : null, ts);
@@ -3064,10 +3079,10 @@ function getAllGamesList() {
             }
         });
     }
-    // Sort games by date descending (newest first)
+    // Sort games by start date descending (newest first)
     games.sort((a, b) => {
-        const timeA = new Date(a.endedAt || a.createdAt || 0).getTime();
-        const timeB = new Date(b.endedAt || b.createdAt || 0).getTime();
+        const timeA = new Date(getGameStartDateIso(a)).getTime() || 0;
+        const timeB = new Date(getGameStartDateIso(b)).getTime() || 0;
         return timeB - timeA;
     });
     return games;
@@ -3142,7 +3157,7 @@ function calculatePlayerStatsForGame(game, playerIdx) {
     return {
         gameId: game.id,
         isLive: !!game.isLive,
-        date: game.endedAt || game.createdAt || new Date().toISOString(),
+        date: getGameStartDateIso(game),
         name: player.name,
         score: player.score,
         solosWon: solosWon,
@@ -3190,8 +3205,8 @@ function renderDokorundeTab(games) {
 
         const tagessieger = sortedPlayers[0];
 
-        // Match meta
-        const d = new Date(game.endedAt || game.createdAt || Date.now());
+        // Match meta (Datum = Startdatum des Spielabends)
+        const d = new Date(getGameStartDateIso(game));
         const day = String(d.getDate()).padStart(2, '0');
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const year = d.getFullYear();
@@ -3330,8 +3345,8 @@ function renderSessionsTab(games, overrideFilter) {
         
         const tagessieger = playerStatsList[0];
         
-        // Match meta
-        const d = new Date(game.endedAt || game.createdAt || Date.now());
+        // Match meta (Datum = Startdatum des Spielabends)
+        const d = new Date(getGameStartDateIso(game));
         const day = String(d.getDate()).padStart(2, '0');
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const year = d.getFullYear();
@@ -3690,6 +3705,7 @@ function archiveCurrentGame() {
     
     const existingIdx = state.history.findIndex(g => g.id === state.currentGame.id);
     const gameCopy = JSON.parse(JSON.stringify(state.currentGame));
+    gameCopy.createdAt = getGameStartDateIso(gameCopy);
     if (!gameCopy.endedAt) gameCopy.endedAt = new Date().toISOString();
     
     if (existingIdx >= 0) {
@@ -4084,6 +4100,7 @@ function normalizeStateData() {
         } else {
             state.currentGame.id = String(state.currentGame.id);
         }
+        state.currentGame.createdAt = getGameStartDateIso(state.currentGame);
         seenIds.add(state.currentGame.id);
         (state.currentGame.players || []).forEach(p => {
             if (p && p.name && !PREDEFINED_NAMES.includes(p.name)) {
@@ -4101,6 +4118,7 @@ function normalizeStateData() {
         } else {
             g.id = String(g.id);
         }
+        g.createdAt = getGameStartDateIso(g);
         seenIds.add(g.id);
         (g.players || []).forEach(p => {
             if (p && p.name && !PREDEFINED_NAMES.includes(p.name)) {
