@@ -336,6 +336,21 @@ button:disabled {
     border-radius: 8px;
 }
 
+.trophy-3d {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 5px;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+    flex-shrink: 0;
+}
+.trophy-3d-inline {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: 4px;
+    filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.28));
+    flex-shrink: 0;
+}
+
 /* Board View */
 .board-header {
     position: sticky;
@@ -373,20 +388,43 @@ button:disabled {
 }
 
 .bock-badge {
-    background-color: #ff9800;
-    color: #000;
-    padding: 6px 14px;
-    border-radius: 50px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 45%, #e2e8f0 100%);
+    color: var(--text-main);
+    border: 1px solid #cbd5e1;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 14px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+[data-theme="dark"] .bock-badge {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 65%, #0f172a 100%);
+    border-color: #475569;
+    color: var(--text-main);
+}
+.bock-badge.bock-active {
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 18%, #d97706 65%, #b45309 100%);
+    color: #ffffff;
+    border-color: #92400e;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+[data-theme="dark"] .bock-badge.bock-active {
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 22%, #d97706 72%, #b45309 100%);
+    border-color: #78350f;
+    color: #ffffff;
 }
 .rot-rumm-pending {
-    border: 2px solid #ef4444 !important;
-    background: rgba(239, 68, 68, 0.14) !important;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    border: 1.5px solid #dc2626 !important;
+    background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+[data-theme="dark"] .rot-rumm-pending {
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.28) 0%, rgba(185, 28, 28, 0.34) 100%) !important;
+    border-color: #f87171 !important;
 }
 
 /* Table */
@@ -860,16 +898,20 @@ th {
     margin-top: 12px;
 }
 .stats-pill {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    padding: 6px 12px;
-    border-radius: 50px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #eef2f6 100%);
+    border: 1px solid #cbd5e1;
+    padding: 5px 11px;
+    border-radius: 9px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-main);
     display: inline-flex;
     align-items: center;
     gap: 6px;
+}
+[data-theme="dark"] .stats-pill {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 70%, #0f172a 100%);
+    border-color: #475569;
 }
 .stats-chevron {
     transition: transform 0.2s ease;
@@ -897,7 +939,17 @@ th {
 .stats-filter-group select {
     padding: 8px 12px;
     font-size: 13.5px;
+    font-weight: 700;
     min-width: 140px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 45%, #e2e8f0 100%);
+    color: var(--text-main);
+}
+[data-theme="dark"] .stats-filter-group select {
+    border-color: #475569;
+    background: linear-gradient(180deg, #334155 0%, #1e293b 65%, #0f172a 100%);
+    color: var(--text-main);
 }
 .stats-table th.sortable-th {
     cursor: pointer;
@@ -958,21 +1010,28 @@ th {
     display: inline-flex;
     background: var(--bg-main);
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 2px;
-    gap: 2px;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
 }
 .stats-chart-mode-btn {
-    padding: 4px 10px !important;
-    font-size: 11.5px !important;
+    padding: 5px 11px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
-    border-radius: 999px !important;
+    border-radius: 7px !important;
     background: transparent !important;
+    border: 1px solid transparent !important;
     color: var(--text-muted) !important;
 }
+.stats-chart-mode-btn:hover:not(.active) {
+    background: rgba(14, 165, 233, 0.08) !important;
+    color: var(--text-main) !important;
+}
 .stats-chart-mode-btn.active {
-    background: var(--primary) !important;
+    background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 18%, #0284c7 65%, #0369a1 100%) !important;
+    border-color: #075985 !important;
     color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .stats-chart-svg-wrap {
     width: 100%;
@@ -995,26 +1054,38 @@ th {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
+    padding: 5px 11px;
+    border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
-    background: var(--bg-main);
-    border: 1.5px solid var(--border);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 45%, #e2e8f0 100%);
+    border: 1px solid #cbd5e1;
     color: var(--text-main);
     cursor: pointer;
     user-select: none;
-    transition: opacity 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.08s ease, filter 0.12s ease, border-color 0.15s ease;
 }
 .stats-legend-pill:hover {
-    border-color: var(--primary);
+    filter: brightness(0.97);
+    border-color: #0284c7;
+}
+.stats-legend-pill:active {
+    transform: scale(0.97);
+}
+[data-theme="dark"] .stats-legend-pill {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 65%, #0f172a 100%);
+    border-color: #475569;
+}
+[data-theme="dark"] .stats-legend-pill:hover {
+    filter: brightness(1.1);
 }
 .stats-legend-pill.dimmed {
     opacity: 0.35;
 }
 .stats-legend-pill.highlighted {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(41, 121, 255, 0.18);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.22) 0%, rgba(2, 132, 199, 0.18) 100%);
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
 }
 .stats-legend-swatch {
     width: 10px;
@@ -1256,16 +1327,12 @@ th {
     cursor: pointer;
 }
 .stats-delete-icon-btn {
-    padding: 4px 8px !important;
+    padding: 5px 9px !important;
     font-size: 13px !important;
     color: var(--danger) !important;
-    border: 1px solid rgba(244, 67, 54, 0.28) !important;
-    background: rgba(244, 67, 54, 0.06) !important;
+    border: 1px solid rgba(220, 38, 38, 0.48) !important;
     border-radius: 8px !important;
     line-height: 1.2 !important;
-}
-.stats-delete-icon-btn:hover {
-    background: rgba(244, 67, 54, 0.16) !important;
 }
 .sync-card {
     background: var(--card-bg);
@@ -1398,6 +1465,65 @@ th {
     </style>
 </head>
 <body>
+    <!-- Shared 3D Metallic Trophy SVG Gradients -->
+    <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+        <defs>
+            <!-- Gold -->
+            <linearGradient id="trophy-gold-cup" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#d97706"/>
+                <stop offset="22%" stop-color="#fef08a"/>
+                <stop offset="48%" stop-color="#facc15"/>
+                <stop offset="78%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+            <linearGradient id="trophy-gold-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#78350f"/>
+                <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="trophy-gold-base" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#451a03"/>
+                <stop offset="35%" stop-color="#92400e"/>
+                <stop offset="75%" stop-color="#78350f"/>
+                <stop offset="100%" stop-color="#290f02"/>
+            </linearGradient>
+            <!-- Silber -->
+            <linearGradient id="trophy-silver-cup" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="24%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="78%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+            <linearGradient id="trophy-silver-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="trophy-silver-base" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="35%" stop-color="#64748b"/>
+                <stop offset="75%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <!-- Bronze -->
+            <linearGradient id="trophy-bronze-cup" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7c2d12"/>
+                <stop offset="24%" stop-color="#fed7aa"/>
+                <stop offset="50%" stop-color="#ea8c4a"/>
+                <stop offset="78%" stop-color="#9a3412"/>
+                <stop offset="100%" stop-color="#5c1f0a"/>
+            </linearGradient>
+            <linearGradient id="trophy-bronze-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#431407"/>
+                <stop offset="100%" stop-color="#c2410c"/>
+            </linearGradient>
+            <linearGradient id="trophy-bronze-base" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2e1005"/>
+                <stop offset="35%" stop-color="#7c2d12"/>
+                <stop offset="75%" stop-color="#5c210d"/>
+                <stop offset="100%" stop-color="#1c0903"/>
+            </linearGradient>
+        </defs>
+    </svg>
     <div id="app">
         <!-- Pending Offline Sync Bar (analog ReiseClient) -->
         <div id="pending-sync-bar" class="pending-sync-bar" style="display: none;">
@@ -1948,7 +2074,7 @@ th {
 
                     <!-- Footer Actions -->
                     <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border);">
-                        <button class="btn-secondary" onclick="clearStatsHistory()" style="color: var(--danger); font-size: 13px;">
+                        <button class="btn-secondary btn-sm btn-danger-outline" onclick="clearStatsHistory()">
                             <svg viewBox="0 0 448 512" style="width: 14px; height: 14px; fill: currentColor; vertical-align: middle; margin-right: 4px;"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-145L416 128z"/></svg> Historie leeren
                         </button>
                     </div>
@@ -3013,6 +3139,25 @@ function resetBockRounds() {
     });
 }
 
+function getTrophy3dSvg(rank, size = 22, inline = false) {
+    const tier = rank === 1 ? 'gold' : (rank === 2 ? 'silver' : (rank === 3 ? 'bronze' : ''));
+    if (!tier) return '';
+    const strokeCol = tier === 'gold' ? '#92400e' : (tier === 'silver' ? '#475569' : '#7c2d12');
+    const plaqueCol = tier === 'gold' ? '#fde047' : (tier === 'silver' ? '#e2e8f0' : '#fdba74');
+    const cls = inline ? 'trophy-3d-inline' : 'trophy-3d';
+    return `<svg class="${cls}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-label="Platz ${rank} Pokal">`
+        + `<path d="M18 14 H10 C7 14 6 18 7 23 C8.5 29 13 33 20 33" fill="none" stroke="url(#trophy-${tier}-cup)" stroke-width="4.2" stroke-linecap="round"/>`
+        + `<path d="M46 14 H54 C57 14 58 18 57 23 C55.5 29 51 33 44 33" fill="none" stroke="url(#trophy-${tier}-cup)" stroke-width="4.2" stroke-linecap="round"/>`
+        + `<path d="M17 10 H47 L45 27 C44 36 39 41 32 42 C25 41 20 36 19 27 Z" fill="url(#trophy-${tier}-cup)" stroke="${strokeCol}" stroke-width="1.4" stroke-linejoin="round"/>`
+        + `<ellipse cx="32" cy="10" rx="15" ry="3.4" fill="url(#trophy-${tier}-rim)" stroke="${strokeCol}" stroke-width="1.2"/>`
+        + `<path d="M22.5 14.5 L23.8 27.5 C24.3 32 26.2 35.2 28.5 36.8" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.4" stroke-linecap="round"/>`
+        + `<rect x="28.5" y="41" width="7" height="8" rx="2" fill="url(#trophy-${tier}-cup)" stroke="${strokeCol}" stroke-width="1.1"/>`
+        + `<ellipse cx="32" cy="48.5" rx="9" ry="2.6" fill="url(#trophy-${tier}-cup)" stroke="${strokeCol}" stroke-width="1.1"/>`
+        + `<path d="M18 52 H46 L49 59 H15 Z" fill="url(#trophy-${tier}-base)" stroke="${strokeCol}" stroke-width="1.1" stroke-linejoin="round"/>`
+        + `<rect x="25.5" y="54" width="13" height="3.2" rx="1" fill="${plaqueCol}" opacity="0.9"/>`
+        + `</svg>`;
+}
+
 function renderBoard() {
     const game = state.currentGame;
     if (!game) return;
@@ -3025,6 +3170,7 @@ function renderBoard() {
     const rotRummBtn = document.getElementById('rot-rumm-btn');
     if (bockBadge) {
         bockBadge.style.display = 'inline-flex';
+        bockBadge.classList.toggle('bock-active', activeBock > 0 || pendingBock > 0);
         const bockRemainingEl = document.getElementById('bock-remaining');
         if (bockRemainingEl) {
             bockRemainingEl.textContent = pendingBock > 0 ? `${activeBock} (+${pendingBock})` : String(activeBock);
@@ -3073,15 +3219,7 @@ function renderBoard() {
     game.players.forEach((p, i) => {
         const td = document.createElement('td');
         if (!p.isActive) td.style.opacity = '0.5';
-        let trophy = '';
-        if (ranks[i] === 1) {
-            trophy = '<svg viewBox="0 0 512 512" style="width: 20px; height: 20px; fill: var(--gold); vertical-align: middle; margin-left: 6px;"><path d="M400 0H112C85.5 0 64 21.5 64 48v48c0 26.5 21.5 48 48 48h20v64c0 30.2 21.1 55.4 49.3 62L160 400h-32c-17.7 0-32 14.3-32 32s14.3 32 32 32h256c17.7 0 32-14.3 32-32s-14.3-32-32-32h-32l-31.3-128c28.2-6.6 49.3-31.8 49.3-62v-64h20c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zM112 48h48v64h-48V48zm288 64h-48V48h48v64z"/></svg>';
-        } else if (ranks[i] === 2) {
-            trophy = '<svg viewBox="0 0 512 512" style="width: 20px; height: 20px; fill: var(--silver); vertical-align: middle; margin-left: 6px;"><path d="M400 0H112C85.5 0 64 21.5 64 48v48c0 26.5 21.5 48 48 48h20v64c0 30.2 21.1 55.4 49.3 62L160 400h-32c-17.7 0-32 14.3-32 32s14.3 32 32 32h256c17.7 0 32-14.3 32-32s-14.3-32-32-32h-32l-31.3-128c28.2-6.6 49.3-31.8 49.3-62v-64h20c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zM112 48h48v64h-48V48zm288 64h-48V48h48v64z"/></svg>';
-        } else if (ranks[i] === 3) {
-            trophy = '<svg viewBox="0 0 512 512" style="width: 20px; height: 20px; fill: var(--bronze); vertical-align: middle; margin-left: 6px;"><path d="M400 0H112C85.5 0 64 21.5 64 48v48c0 26.5 21.5 48 48 48h20v64c0 30.2 21.1 55.4 49.3 62L160 400h-32c-17.7 0-32 14.3-32 32s14.3 32 32 32h256c17.7 0 32-14.3 32-32s-14.3-32-32-32h-32l-31.3-128c28.2-6.6 49.3-31.8 49.3-62v-64h20c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zM112 48h48v64h-48V48zm288 64h-48V48h48v64z"/></svg>';
-        }
-        
+        const trophy = getTrophy3dSvg(ranks[i], 23, false);
         const displayName = p.name + (p.isActive ? '' : ' (aus)');
         td.innerHTML = `<div>${ranks[i]}. ${displayName}${trophy}</div>`;
         headerRow.appendChild(td);
@@ -4231,7 +4369,7 @@ function renderDokorundeTab(games) {
         if (tagessieger) {
             const topWinners = sortedPlayers.filter(ps => ps.score === tagessieger.score).map(ps => ps.name).join(', ');
             const winScorePrefix = tagessieger.score > 0 ? '+' : '';
-            headerRightHtml = `<span class="stats-pill" style="border-color: var(--gold); background: rgba(255, 215, 0, 0.1); font-weight: 700;">🥇 ${topWinners} (${winScorePrefix}${tagessieger.score})</span>`;
+            headerRightHtml = `<span class="stats-pill" style="border-color: var(--gold); background: rgba(255, 215, 0, 0.12); font-weight: 700;">${getTrophy3dSvg(1, 16, true)}${escapeHtmlSafe(topWinners)} (${winScorePrefix}${tagessieger.score})</span>`;
         }
 
         const headerHtml = `
@@ -4259,14 +4397,7 @@ function renderDokorundeTab(games) {
         let tableHeaderCells = '<td class="sticky-col" style="background: var(--bg-main);">Spiel</td>';
         game.players.forEach((p, i) => {
             const opacityStyle = !p.isActive ? 'opacity: 0.5;' : '';
-            let trophy = '';
-            if (ranks[i] === 1) {
-                trophy = '<svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: var(--gold); vertical-align: middle; margin-left: 6px;"><path d="M400 0H112C85.5 0 64 21.5 64 48v48c0 26.5 21.5 48 48 48h20v64c0 30.2 21.1 55.4 49.3 62L160 400h-32c-17.7 0-32 14.3-32 32s14.3 32 32 32h256c17.7 0 32-14.3 32-32s-14.3-32-32-32h-32l-31.3-128c28.2-6.6 49.3-31.8 49.3-62v-64h20c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zM112 48h48v64h-48V48zm288 64h-48V48h48v64z"/></svg>';
-            } else if (ranks[i] === 2) {
-                trophy = '<svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: var(--silver); vertical-align: middle; margin-left: 6px;"><path d="M400 0H112C85.5 0 64 21.5 64 48v48c0 26.5 21.5 48 48 48h20v64c0 30.2 21.1 55.4 49.3 62L160 400h-32c-17.7 0-32 14.3-32 32s14.3 32 32 32h256c17.7 0 32-14.3 32-32s-14.3-32-32-32h-32l-31.3-128c28.2-6.6 49.3-31.8 49.3-62v-64h20c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zM112 48h48v64h-48V48zm288 64h-48V48h48v64z"/></svg>';
-            } else if (ranks[i] === 3) {
-                trophy = '<svg viewBox="0 0 512 512" style="width: 18px; height: 18px; fill: var(--bronze); vertical-align: middle; margin-left: 6px;"><path d="M400 0H112C85.5 0 64 21.5 64 48v48c0 26.5 21.5 48 48 48h20v64c0 30.2 21.1 55.4 49.3 62L160 400h-32c-17.7 0-32 14.3-32 32s14.3 32 32 32h256c17.7 0 32-14.3 32-32s-14.3-32-32-32h-32l-31.3-128c28.2-6.6 49.3-31.8 49.3-62v-64h20c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zM112 48h48v64h-48V48zm288 64h-48V48h48v64z"/></svg>';
-            }
+            const trophy = getTrophy3dSvg(ranks[i], 21, false);
             const displayName = p.name + (p.isActive ? '' : ' (aus)');
             tableHeaderCells += `<td style="background: var(--bg-main); ${opacityStyle}"><div>${ranks[i]}. ${displayName}${trophy}</div></td>`;
         });
@@ -4392,7 +4523,7 @@ function renderSessionsTab(games, overrideFilter) {
         if (tagessieger) {
             const topWinners = playerStatsList.filter(ps => ps.score === tagessieger.score).map(ps => ps.name).join(', ');
             const winScorePrefix = tagessieger.score > 0 ? '+' : '';
-            headerRightHtml = `<span class="stats-pill" style="border-color: var(--gold); background: rgba(255, 215, 0, 0.1); font-weight: 700;">🥇 ${topWinners} (${winScorePrefix}${tagessieger.score})</span>`;
+            headerRightHtml = `<span class="stats-pill" style="border-color: var(--gold); background: rgba(255, 215, 0, 0.12); font-weight: 700;">${getTrophy3dSvg(1, 16, true)}${escapeHtmlSafe(topWinners)} (${winScorePrefix}${tagessieger.score})</span>`;
         }
         
         // Header
@@ -4421,7 +4552,7 @@ function renderSessionsTab(games, overrideFilter) {
         // Player rows (kompakt ohne doppelte Datumsspalte – Datum steht bereits im Kartenkopf)
         let rowsHtml = '';
         matchingPlayers.forEach(stats => {
-            const medal = (stats.rank === 1) ? '🥇 ' : (stats.rank === 2 ? '🥈 ' : (stats.rank === 3 ? '🥉 ' : ''));
+            const medal = getTrophy3dSvg(stats.rank, 18, true);
             const scoreClass = stats.score > 0 ? 'pos' : (stats.score < 0 ? 'neg' : '');
             const scorePrefix = stats.score > 0 ? '+' : '';
             const scoreHtml = `<span class="score-diff ${scoreClass}" style="font-size: 15px; font-weight: 800;">${scorePrefix}${stats.score}</span>`;
@@ -4470,7 +4601,7 @@ function renderSessionsTab(games, overrideFilter) {
         
         const actionBtnHtml = `
             <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
-                <button class="btn-secondary stats-delete-row-btn" style="color: var(--danger); font-size: 12px; padding: 6px 12px;" onclick="deleteGameFromHistory('${escapeHtmlSafe(game.id)}')">
+                <button class="btn-secondary btn-sm btn-danger-outline stats-delete-row-btn" onclick="deleteGameFromHistory('${escapeHtmlSafe(game.id)}')">
                     <svg viewBox="0 0 448 512" style="width: 12px; height: 12px; fill: currentColor; vertical-align: middle; margin-right: 4px;"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-145L416 128z"/></svg> Spielabend löschen
                 </button>
             </div>
@@ -5423,7 +5554,7 @@ function renderHallOfFameTab(games) {
         const tr = document.createElement('tr');
         
         const showMedals = sortKey !== 'name' && hallOfFameSort.dir === 'desc';
-        let medal = showMedals ? ((currentRank === 1) ? '🥇 ' : (currentRank === 2 ? '🥈 ' : (currentRank === 3 ? '🥉 ' : ''))) : '';
+        const medal = showMedals ? getTrophy3dSvg(currentRank, 19, true) : '';
         const scoreClass = item.totalScore > 0 ? 'pos' : (item.totalScore < 0 ? 'neg' : '');
         const scorePrefix = item.totalScore > 0 ? '+' : '';
         const scoreHtml = `<span class="score-diff ${scoreClass}" style="font-size: 15px; font-weight: 800;">${scorePrefix}${item.totalScore}</span>`;
@@ -5462,7 +5593,7 @@ function renderHallOfFameTab(games) {
             <td><strong>${medal}${currentRank}.</strong></td>
             <td><strong>${escapeHtmlSafe(item.name)}</strong></td>
             <td>${item.sessionsPlayed}</td>
-            <td><strong style="color: var(--gold);">${item.sessionsWon > 0 ? item.sessionsWon + 'x 🥇' : '-'}</strong></td>
+            <td><strong style="color: var(--gold);">${item.sessionsWon > 0 ? item.sessionsWon + 'x ' + getTrophy3dSvg(1, 15, true) : '-'}</strong></td>
             <td>${scoreHtml}</td>
             ${kasseTdHtml}
             <td><span class="${avgSessClass}" style="font-weight: 700;">${avgSessPrefix}${avgSessStr}</span></td>
