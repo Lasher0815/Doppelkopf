@@ -664,6 +664,157 @@ th {
     font-size: 12px;
     color: var(--text-muted);
 }
+.stats-filters-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.stats-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.stats-filter-group label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.stats-filter-group select {
+    padding: 8px 12px;
+    font-size: 13.5px;
+    min-width: 140px;
+}
+.stats-table th.sortable-th {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.stats-table th.sortable-th:hover {
+    background: rgba(41, 121, 255, 0.08);
+    color: var(--primary);
+}
+.stats-table th.sortable-th.sorted {
+    color: var(--primary);
+}
+.sort-indicator {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    opacity: 0.45;
+}
+.stats-table th.sortable-th.sorted .sort-indicator {
+    opacity: 1;
+}
+.stats-chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+.stats-session-details .stats-chart-card {
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+.stats-chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.stats-chart-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.stats-chart-subtitle {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.stats-chart-mode-btns {
+    display: inline-flex;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+}
+.stats-chart-mode-btn {
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+}
+.stats-chart-mode-btn.active {
+    background: var(--primary) !important;
+    color: #ffffff !important;
+}
+.stats-chart-svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.stats-chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    min-width: 300px;
+}
+.stats-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+.stats-legend-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--bg-main);
+    border: 1.5px solid var(--border);
+    color: var(--text-main);
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+.stats-legend-pill:hover {
+    border-color: var(--primary);
+}
+.stats-legend-pill.dimmed {
+    opacity: 0.35;
+}
+.stats-legend-pill.highlighted {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(41, 121, 255, 0.18);
+}
+.stats-legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.stats-chart-svg .chart-series-group {
+    transition: opacity 0.15s ease;
+}
+.stats-chart-svg .chart-series-group.dimmed {
+    opacity: 0.14;
+}
 
 /* Data Backup & GitHub Sync */
 .sync-dot {
@@ -1320,7 +1471,7 @@ th {
                 <div style="flex: 1; overflow-y: auto; padding: 20px;">
                     <!-- Filter and Tab Switcher -->
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
-                        <div class="segmented-control" style="max-width: 600px; flex: 1;">
+                        <div class="segmented-control" style="max-width: 600px; flex: 1; min-width: 260px;">
                             <input type="radio" name="stats-tab" id="tab-dokorunde" value="dokorunde" checked onchange="switchStatsTab('dokorunde')">
                             <label for="tab-dokorunde">Spielabend</label>
                             <input type="radio" name="stats-tab" id="tab-sessions" value="sessions" onchange="switchStatsTab('sessions')">
@@ -1328,11 +1479,19 @@ th {
                             <input type="radio" name="stats-tab" id="tab-halloffame" value="halloffame" onchange="switchStatsTab('halloffame')">
                             <label for="tab-halloffame">Rangliste & Rekorde</label>
                         </div>
-                        <div id="stats-player-filter-wrapper" style="display: none; align-items: center; gap: 8px;">
-                            <label for="stats-player-filter" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">Spieler:</label>
-                            <select id="stats-player-filter" class="pad-input" style="padding: 8px 14px; font-size: 14px; min-width: 150px;" onchange="renderStats()">
-                                <option value="ALL">Alle Spieler</option>
-                            </select>
+                        <div class="stats-filters-bar">
+                            <div id="stats-period-filter-wrapper" class="stats-filter-group">
+                                <label for="stats-period-filter">Zeitraum:</label>
+                                <select id="stats-period-filter" class="pad-input" onchange="onStatsPeriodFilterChange()">
+                                    <option value="ALL">Alle Abende</option>
+                                </select>
+                            </div>
+                            <div id="stats-player-filter-wrapper" class="stats-filter-group" style="display: none;">
+                                <label for="stats-player-filter">Spieler:</label>
+                                <select id="stats-player-filter" class="pad-input" onchange="renderStats()">
+                                    <option value="ALL">Alle Spieler</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -1349,21 +1508,25 @@ th {
                     <!-- View 3: Hall of Fame (Ewige Rangliste & Rekorde) -->
                     <div id="stats-halloffame-view" style="display: none;">
                         <div id="stats-badges-container" class="stats-badges-grid"></div>
+                        <div id="stats-season-chart-container"></div>
                         <div class="stats-table-wrapper">
-                            <table class="stats-table">
+                            <table class="stats-table" id="stats-halloffame-table">
                                 <thead>
                                     <tr>
                                         <th>Rang</th>
-                                        <th>Spieler</th>
-                                        <th>Partien</th>
-                                        <th>Tagessiege</th>
-                                        <th>Punkte gesamt</th>
-                                        <th>Ø Pkt. / Rd.</th>
-                                        <th>Spiele (G / V)</th>
-                                        <th>Siegquote</th>
-                                        <th>Solo (G / V)</th>
-                                        <th>🦊 Füchse</th>
-                                        <th>🃏 Karlchen</th>
+                                        <th class="sortable-th" data-sort-key="name" onclick="sortHallOfFameBy('name')">Spieler<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="sessionsPlayed" onclick="sortHallOfFameBy('sessionsPlayed')">Abende<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="sessionsWon" onclick="sortHallOfFameBy('sessionsWon')">Tagessiege<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th sorted" data-sort-key="totalScore" onclick="sortHallOfFameBy('totalScore')">Punkte<span class="sort-indicator">▼</span></th>
+                                        <th class="sortable-th" data-sort-key="avgPerSession" onclick="sortHallOfFameBy('avgPerSession')">Ø / Abend<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="avgPerRound" onclick="sortHallOfFameBy('avgPerRound')">Ø / Rd.<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="gamesWon" onclick="sortHallOfFameBy('gamesWon')">Spiele (G / V)<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="winRate" onclick="sortHallOfFameBy('winRate')">Siegquote<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="solosWon" onclick="sortHallOfFameBy('solosWon')">Solo (G / V)<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="maxRound" onclick="sortHallOfFameBy('maxRound')">Beste / Tiefste<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="fuechse" onclick="sortHallOfFameBy('fuechse')">🦊 Füchse<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="karlchen" onclick="sortHallOfFameBy('karlchen')">🃏 Karlchen<span class="sort-indicator">⇅</span></th>
+                                        <th class="sortable-th" data-sort-key="volles" onclick="sortHallOfFameBy('volles')">💎 Volles<span class="sort-indicator">⇅</span></th>
                                     </tr>
                                 </thead>
                                 <tbody id="stats-halloffame-tbody"></tbody>
@@ -2966,8 +3129,17 @@ function calculatePoints(data) {
 
 // --- Statistics & History Logic ---
 let currentStatsTab = 'dokorunde';
+let currentStatsPeriod = 'ALL';
+let hallOfFameSort = { key: 'totalScore', dir: 'desc' };
+let seasonChartMode = 'cumulative';
+
+const STATS_CHART_COLORS = [
+    '#2979ff', '#ef4444', '#10b981', '#f59e0b',
+    '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'
+];
 
 function openStatsModal() {
+    updateStatsPeriodFilter();
     updateStatsPlayerFilter();
     switchStatsTab(currentStatsTab || 'dokorunde');
     document.getElementById('stats-modal').classList.add('active');
@@ -2994,6 +3166,395 @@ function switchStatsTab(tab) {
     if (filterWrapper) filterWrapper.style.display = (tab === 'sessions') ? 'inline-flex' : 'none';
     
     renderStats();
+}
+
+function updateStatsPeriodFilter() {
+    const select = document.getElementById('stats-period-filter');
+    const allGames = getAllGamesList();
+    const yearCounts = new Map();
+    allGames.forEach(g => {
+        const y = new Date(getGameStartDateIso(g)).getFullYear();
+        if (Number.isFinite(y) && y > 1970) {
+            yearCounts.set(y, (yearCounts.get(y) || 0) + 1);
+        }
+    });
+    const yearsDesc = Array.from(yearCounts.keys()).sort((a, b) => b - a);
+    const prevVal = (select && select.value) ? select.value : (currentStatsPeriod || 'ALL');
+
+    if (!select) return;
+    select.innerHTML = '';
+
+    const addOpt = (val, label) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        select.appendChild(opt);
+    };
+
+    addOpt('ALL', allGames.length > 0 ? `Alle Abende (${allGames.length})` : 'Alle Abende');
+    if (allGames.length > 5) addOpt('LAST_5', 'Letzte 5 Abende');
+    if (allGames.length > 10) addOpt('LAST_10', 'Letzte 10 Abende');
+    yearsDesc.forEach(y => {
+        addOpt(`YEAR_${y}`, `Jahr ${y} (${yearCounts.get(y)})`);
+    });
+
+    const validValues = new Set(['ALL']);
+    if (allGames.length > 5) validValues.add('LAST_5');
+    if (allGames.length > 10) validValues.add('LAST_10');
+    yearsDesc.forEach(y => validValues.add(`YEAR_${y}`));
+
+    currentStatsPeriod = validValues.has(prevVal) ? prevVal : 'ALL';
+    select.value = currentStatsPeriod;
+}
+
+function onStatsPeriodFilterChange() {
+    const select = document.getElementById('stats-period-filter');
+    currentStatsPeriod = select ? (select.value || 'ALL') : 'ALL';
+    renderStats();
+}
+
+function filterGamesByPeriod(games, period = currentStatsPeriod) {
+    const list = Array.isArray(games) ? games : [];
+    if (!period || period === 'ALL') return list;
+    if (period === 'LAST_5') return list.slice(0, 5);
+    if (period === 'LAST_10') return list.slice(0, 10);
+    if (period.startsWith('YEAR_')) {
+        const targetYear = parseInt(period.slice(5), 10);
+        if (Number.isFinite(targetYear)) {
+            return list.filter(g => new Date(getGameStartDateIso(g)).getFullYear() === targetYear);
+        }
+    }
+    return list;
+}
+
+function getStatsPeriodLabel(period = currentStatsPeriod) {
+    if (!period || period === 'ALL') return 'Alle Abende';
+    if (period === 'LAST_5') return 'Letzte 5 Abende';
+    if (period === 'LAST_10') return 'Letzte 10 Abende';
+    if (period.startsWith('YEAR_')) return `Jahr ${period.slice(5)}`;
+    return 'Alle Abende';
+}
+
+function sortHallOfFameBy(key) {
+    if (hallOfFameSort.key === key) {
+        hallOfFameSort.dir = (hallOfFameSort.dir === 'desc') ? 'asc' : 'desc';
+    } else {
+        hallOfFameSort.key = key;
+        hallOfFameSort.dir = (key === 'name') ? 'asc' : 'desc';
+    }
+    renderStats();
+}
+
+function updateHallOfFameSortHeaders() {
+    const headers = document.querySelectorAll('#stats-halloffame-table th.sortable-th');
+    headers.forEach(th => {
+        const key = th.getAttribute('data-sort-key');
+        const isActive = key === hallOfFameSort.key;
+        th.classList.toggle('sorted', isActive);
+        const ind = th.querySelector ? th.querySelector('.sort-indicator') : null;
+        if (ind) {
+            ind.textContent = isActive ? (hallOfFameSort.dir === 'asc' ? '▲' : '▼') : '⇅';
+        }
+    });
+}
+
+function setSeasonChartMode(mode) {
+    seasonChartMode = (mode === 'perSession') ? 'perSession' : 'cumulative';
+    const games = filterGamesByPeriod(getAllGamesList(), currentStatsPeriod);
+    const chartContainer = document.getElementById('stats-season-chart-container');
+    if (chartContainer) {
+        chartContainer.innerHTML = buildSeasonProgressionChartHtml(games, seasonChartMode);
+    }
+}
+
+function toggleChartSeriesHighlight(chartId, seriesIdx) {
+    const card = document.getElementById(chartId);
+    if (!card) return;
+    const prev = card.getAttribute('data-active-series');
+    const next = (prev !== null && prev !== '' && Number(prev) === Number(seriesIdx)) ? '' : String(seriesIdx);
+    card.setAttribute('data-active-series', next);
+
+    card.querySelectorAll('.chart-series-group').forEach(grp => {
+        const idx = grp.getAttribute('data-series-idx');
+        grp.classList.toggle('dimmed', next !== '' && idx !== next);
+    });
+    card.querySelectorAll('.stats-legend-pill').forEach(pill => {
+        const idx = pill.getAttribute('data-series-idx');
+        pill.classList.toggle('dimmed', next !== '' && idx !== next);
+        pill.classList.toggle('highlighted', next !== '' && idx === next);
+    });
+}
+
+function buildScoreLineChartHtml({ chartId, title, subtitle = '', xLabels = [], series = [], modeSwitchHtml = '' }) {
+    if (!Array.isArray(series) || series.length === 0 || !Array.isArray(xLabels) || xLabels.length < 2) {
+        return '';
+    }
+    const numericVals = [0];
+    series.forEach(s => {
+        (s.values || []).forEach(v => {
+            if (v !== null && v !== undefined && Number.isFinite(v)) numericVals.push(v);
+        });
+    });
+
+    let minVal = Math.min(...numericVals);
+    let maxVal = Math.max(...numericVals);
+    if (minVal === maxVal) {
+        minVal = -20;
+        maxVal = 20;
+    } else {
+        const span = maxVal - minVal;
+        const pad = Math.max(10, Math.ceil(span * 0.12 / 10) * 10);
+        minVal = Math.floor((minVal - pad) / 10) * 10;
+        maxVal = Math.ceil((maxVal + pad) / 10) * 10;
+    }
+
+    const W = 680;
+    const H = 240;
+    const padL = 50;
+    const padR = 18;
+    const padT = 16;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const nPts = xLabels.length;
+
+    const xFor = (i) => padL + (nPts > 1 ? (i / (nPts - 1)) * plotW : plotW / 2);
+    const yFor = (val) => padT + ((maxVal - val) / (maxVal - minVal)) * plotH;
+
+    // Horizontal grid lines (4 intervals + explicit 0-line)
+    const gridSteps = 4;
+    let gridHtml = '';
+    for (let i = 0; i <= gridSteps; i++) {
+        const val = Math.round(minVal + ((maxVal - minVal) * (gridSteps - i)) / gridSteps);
+        const y = yFor(val).toFixed(1);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>`;
+        const label = val > 0 ? `+${val}` : String(val);
+        gridHtml += `<text x="${padL - 8}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--text-muted)">${label}</text>`;
+    }
+
+    // Prominent 0 baseline
+    const yZero = yFor(0).toFixed(1);
+    gridHtml += `<line x1="${padL}" y1="${yZero}" x2="${W - padR}" y2="${yZero}" stroke="var(--text-muted)" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.85"/>`;
+
+    // X-axis labels (avoid overlap)
+    const maxXTicks = 8;
+    const stepX = Math.max(1, Math.ceil((nPts - 1) / maxXTicks));
+    let xAxisHtml = '';
+    for (let i = 0; i < nPts; i++) {
+        if (i !== 0 && i !== nPts - 1 && i % stepX !== 0) continue;
+        // Avoid crowding the penultimate tick against the last tick
+        if (i !== nPts - 1 && (nPts - 1 - i) < stepX * 0.45) continue;
+        const x = xFor(i).toFixed(1);
+        const anchor = i === 0 ? 'start' : (i === nPts - 1 ? 'end' : 'middle');
+        xAxisHtml += `<text x="${x}" y="${H - 10}" text-anchor="${anchor}" font-size="10.5" fill="var(--text-muted)">${escapeHtmlSafe(xLabels[i])}</text>`;
+    }
+
+    // Series paths & dots
+    const showAllDots = nPts <= 28;
+    let seriesHtml = '';
+    let legendHtml = '';
+
+    series.forEach((s, sIdx) => {
+        const color = s.color || STATS_CHART_COLORS[sIdx % STATS_CHART_COLORS.length];
+        const vals = s.values || [];
+        let pathD = '';
+        let inSeg = false;
+        let lastValidIdx = -1;
+
+        vals.forEach((v, i) => {
+            if (v === null || v === undefined || !Number.isFinite(v)) {
+                inSeg = false;
+                return;
+            }
+            const x = xFor(i).toFixed(1);
+            const y = yFor(v).toFixed(1);
+            pathD += (inSeg ? ` L ${x} ${y}` : ` M ${x} ${y}`);
+            inSeg = true;
+            lastValidIdx = i;
+        });
+
+        let dotsHtml = '';
+        vals.forEach((v, i) => {
+            if (v === null || v === undefined || !Number.isFinite(v)) return;
+            const isLast = (i === lastValidIdx);
+            if (!showAllDots && !isLast && i !== 0) return;
+            const x = xFor(i).toFixed(1);
+            const y = yFor(v).toFixed(1);
+            const r = isLast ? '4.2' : '2.8';
+            const tip = (s.tooltips && s.tooltips[i]) ? s.tooltips[i] : `${xLabels[i]} · ${s.name}: ${v > 0 ? '+' : ''}${v}`;
+            dotsHtml += `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="var(--card-bg)" stroke-width="1.2"><title>${escapeHtmlSafe(tip)}</title></circle>`;
+        });
+
+        seriesHtml += `
+            <g class="chart-series-group" data-series-idx="${sIdx}">
+                ${pathD ? `<path d="${pathD.trim()}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+                ${dotsHtml}
+            </g>
+        `;
+
+        const endVal = s.endLabel !== undefined ? s.endLabel : (lastValidIdx >= 0 ? `${vals[lastValidIdx] > 0 ? '+' : ''}${vals[lastValidIdx]}` : '0');
+        legendHtml += `
+            <span class="stats-legend-pill" role="button" tabindex="0" data-series-idx="${sIdx}" onclick="toggleChartSeriesHighlight('${escapeHtmlSafe(chartId)}', ${sIdx})" title="Tippen zum Hervorheben">
+                <span class="stats-legend-swatch" style="background: ${color};"></span>
+                <span>${escapeHtmlSafe(s.name)}</span>
+                <span style="opacity: 0.75;">(${escapeHtmlSafe(endVal)})</span>
+            </span>
+        `;
+    });
+
+    return `
+        <div id="${escapeHtmlSafe(chartId)}" class="stats-chart-card" data-active-series="">
+            <div class="stats-chart-header">
+                <div>
+                    <div class="stats-chart-title">${title}</div>
+                    ${subtitle ? `<div class="stats-chart-subtitle">${escapeHtmlSafe(subtitle)}</div>` : ''}
+                </div>
+                ${modeSwitchHtml}
+            </div>
+            <div class="stats-chart-svg-wrap">
+                <svg class="stats-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtmlSafe(title)}">
+                    ${gridHtml}
+                    ${xAxisHtml}
+                    ${seriesHtml}
+                </svg>
+            </div>
+            <div class="stats-chart-legend">${legendHtml}</div>
+        </div>
+    `;
+}
+
+function buildSessionProgressionChartHtml(game, chartId) {
+    const rounds = Array.isArray(game && game.rounds) ? game.rounds : [];
+    const players = Array.isArray(game && game.players) ? game.players : [];
+    if (rounds.length === 0 || players.length === 0) return '';
+
+    const xLabels = ['Start', ...rounds.map((_, idx) => `Rd. ${idx + 1}`)];
+    const series = players.map((p, pIdx) => {
+        let running = 0;
+        const values = [0];
+        const tooltips = [`Start · ${p.name}: 0`];
+        rounds.forEach((r, rIdx) => {
+            const diff = (r && r.diffs && r.diffs[pIdx] !== undefined) ? Number(r.diffs[pIdx]) : 0;
+            running += diff;
+            values.push(running);
+            const diffStr = diff !== 0 ? ` (${diff > 0 ? '+' : ''}${diff})` : '';
+            tooltips.push(`Rd. ${rIdx + 1} · ${p.name}: ${running > 0 ? '+' : ''}${running}${diffStr}`);
+        });
+        return {
+            name: p.name,
+            color: STATS_CHART_COLORS[pIdx % STATS_CHART_COLORS.length],
+            values,
+            tooltips,
+            endLabel: `${running > 0 ? '+' : ''}${running}`
+        };
+    });
+
+    return buildScoreLineChartHtml({
+        chartId,
+        title: '📈 Punkteverlauf des Spielabends',
+        subtitle: 'Spieler in der Legende antippen zum Hervorheben',
+        xLabels,
+        series
+    });
+}
+
+function buildSeasonProgressionChartHtml(games, mode = seasonChartMode) {
+    if (!Array.isArray(games) || games.length === 0) return '';
+    // Chronological order (oldest -> newest)
+    const chronoGames = [...games].reverse();
+
+    // Canonical player registry (case-insensitive)
+    const playerOrder = [];
+    const playerCanonical = new Map();
+    chronoGames.forEach(g => {
+        (g.players || []).forEach(p => {
+            const clean = String(p && p.name ? p.name : '').trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+            if (!playerCanonical.has(key)) {
+                playerCanonical.set(key, clean);
+                playerOrder.push(key);
+            } else {
+                playerCanonical.set(key, clean);
+            }
+        });
+    });
+    if (playerOrder.length === 0) return '';
+
+    const isCumulative = mode !== 'perSession';
+    const formatShortDate = (g) => {
+        const d = new Date(getGameStartDateIso(g));
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mm}.`;
+    };
+
+    const xLabels = isCumulative
+        ? ['Start', ...chronoGames.map(formatShortDate)]
+        : chronoGames.map(formatShortDate);
+
+    // If only 1 game in perSession mode, prepend Start so we have >= 2 x-axis points
+    const useStartPad = !isCumulative && chronoGames.length === 1;
+    if (useStartPad) xLabels.unshift('Start');
+
+    const series = playerOrder.map((pKey, idx) => {
+        const displayName = playerCanonical.get(pKey);
+        let cumulative = 0;
+        const values = (isCumulative || useStartPad) ? [0] : [];
+        const tooltips = (isCumulative || useStartPad) ? [`Start · ${displayName}: 0`] : [];
+        let lastSessionScore = 0;
+
+        chronoGames.forEach((g, gIdx) => {
+            const match = (g.players || []).find(p => String(p && p.name ? p.name : '').trim().toLowerCase() === pKey);
+            const dateLbl = formatShortDate(g);
+            if (match) {
+                const sc = Number(match.score || 0);
+                cumulative += sc;
+                lastSessionScore = sc;
+                if (isCumulative) {
+                    values.push(cumulative);
+                    tooltips.push(`${dateLbl} · ${displayName}: ${cumulative > 0 ? '+' : ''}${cumulative} (Abend: ${sc > 0 ? '+' : ''}${sc})`);
+                } else {
+                    values.push(sc);
+                    tooltips.push(`${dateLbl} · ${displayName}: ${sc > 0 ? '+' : ''}${sc}`);
+                }
+            } else {
+                if (isCumulative) {
+                    values.push(cumulative);
+                    tooltips.push(`${dateLbl} · ${displayName}: ${cumulative > 0 ? '+' : ''}${cumulative} (nicht dabei)`);
+                } else {
+                    values.push(null);
+                    tooltips.push(`${dateLbl} · ${displayName}: nicht dabei`);
+                }
+            }
+        });
+
+        return {
+            name: displayName,
+            color: STATS_CHART_COLORS[idx % STATS_CHART_COLORS.length],
+            values,
+            tooltips,
+            endLabel: isCumulative
+                ? `${cumulative > 0 ? '+' : ''}${cumulative}`
+                : `${lastSessionScore > 0 ? '+' : ''}${lastSessionScore}`
+        };
+    });
+
+    const modeSwitchHtml = `
+        <div class="stats-chart-mode-btns">
+            <button type="button" class="stats-chart-mode-btn ${isCumulative ? 'active' : ''}" onclick="setSeasonChartMode('cumulative')">Kumuliert</button>
+            <button type="button" class="stats-chart-mode-btn ${!isCumulative ? 'active' : ''}" onclick="setSeasonChartMode('perSession')">Pro Abend</button>
+        </div>
+    `;
+
+    return buildScoreLineChartHtml({
+        chartId: 'stats-season-chart-card',
+        title: isCumulative ? '📈 Saisonverlauf (Kumulierte Punkte)' : '📊 Punkte pro Spielabend',
+        subtitle: `${getStatsPeriodLabel(currentStatsPeriod)} · ${chronoGames.length} ${chronoGames.length === 1 ? 'Spielabend' : 'Spielabende'} · Spieler in der Legende antippen zum Hervorheben`,
+        xLabels,
+        series,
+        modeSwitchHtml
+    });
 }
 
 function toggleSessionDetails(id) {
@@ -3082,6 +3643,7 @@ function calculatePlayerStatsForGame(game, playerIdx) {
     let karlchen = 0;
     let volles = 0;
     let highestRound = 0;
+    let lowestRound = 0;
     
     (game.rounds || []).forEach(r => {
         const diff = (r.diffs && r.diffs[playerIdx] !== undefined) ? r.diffs[playerIdx] : 0;
@@ -3094,6 +3656,7 @@ function calculatePlayerStatsForGame(game, playerIdx) {
             if (diff > 0) gamesWon++;
             else if (diff < 0) gamesLost++;
             if (diff > highestRound) highestRound = diff;
+            if (diff < lowestRound) lowestRound = diff;
         }
         
         // Determine if player was in the winning party (Gewinnerpartei)
@@ -3151,7 +3714,8 @@ function calculatePlayerStatsForGame(game, playerIdx) {
         fuechse: fuechse,
         karlchen: karlchen,
         volles: volles,
-        highestRound: highestRound
+        highestRound: highestRound,
+        lowestRound: lowestRound
     };
 }
 
@@ -3334,7 +3898,7 @@ function renderSessionsTab(games, overrideFilter) {
         const roundsCount = (game.rounds || []).length;
         
         // Highlights calculation
-        let reWins = 0, kontraWins = 0, bockCount = 0, totalSolos = 0, totalFuechse = 0, totalKarlchen = 0;
+        let reWins = 0, kontraWins = 0, bockCount = 0, totalSolos = 0, totalFuechse = 0, totalKarlchen = 0, totalVolles = 0;
         let maxRoundPts = 0;
         let maxRoundDesc = '';
         
@@ -3346,6 +3910,7 @@ function renderSessionsTab(games, overrideFilter) {
             if (r.extras) {
                 if (r.extras.fuchs) totalFuechse += Math.abs(r.extras.fuchs);
                 if (r.extras.karlchen) totalKarlchen += Math.abs(r.extras.karlchen);
+                if (r.extras.volles) totalVolles += Math.abs(r.extras.volles);
             }
             if ((r.points || 0) > maxRoundPts) {
                 maxRoundPts = r.points;
@@ -3392,21 +3957,10 @@ function renderSessionsTab(games, overrideFilter) {
             </div>
         `;
         
-        // Player rows using the fields from Spieler + Platzierung & Summe der Solos
+        // Player rows (kompakt ohne doppelte Datumsspalte – Datum steht bereits im Kartenkopf)
         let rowsHtml = '';
         matchingPlayers.forEach(stats => {
             const medal = (stats.rank === 1) ? '🥇 ' : (stats.rank === 2 ? '🥈 ' : (stats.rank === 3 ? '🥉 ' : ''));
-            const sd = new Date(stats.date);
-            const sDay = String(sd.getDate()).padStart(2, '0');
-            const sMonth = String(sd.getMonth() + 1).padStart(2, '0');
-            const sYear = sd.getFullYear();
-            const sTime = sd.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            
-            let dateHtml = `<div>${sDay}.${sMonth}.${sYear} <span class="text-muted" style="font-size: 11px;">${sTime}</span></div>`;
-            if (stats.isLive) {
-                dateHtml += `<span class="badge-live" style="margin-top: 2px; display: inline-block;">Laufend</span>`;
-            }
-            
             const scoreClass = stats.score > 0 ? 'pos' : (stats.score < 0 ? 'neg' : '');
             const scorePrefix = stats.score > 0 ? '+' : '';
             const scoreHtml = `<span class="score-diff ${scoreClass}" style="font-size: 15px; font-weight: 800;">${scorePrefix}${stats.score}</span>`;
@@ -3420,13 +3974,13 @@ function renderSessionsTab(games, overrideFilter) {
             const extrasBadges = [];
             if (stats.fuechse > 0) extrasBadges.push(`<span class="stats-pill" style="padding: 2px 8px; font-size: 11px;">${stats.fuechse}x 🦊</span>`);
             if (stats.karlchen > 0) extrasBadges.push(`<span class="stats-pill" style="padding: 2px 8px; font-size: 11px;">${stats.karlchen}x 🃏</span>`);
+            if (stats.volles > 0) extrasBadges.push(`<span class="stats-pill" style="padding: 2px 8px; font-size: 11px;">${stats.volles}x 💎</span>`);
             const extrasHtml = extrasBadges.length > 0 ? extrasBadges.join(' ') : '<span class="text-muted">-</span>';
             
             rowsHtml += `
                 <tr>
                     <td><strong>${medal}${stats.rank}.</strong></td>
-                    <td>${dateHtml}</td>
-                    <td><strong>${stats.name}</strong></td>
+                    <td><strong>${escapeHtmlSafe(stats.name)}</strong></td>
                     <td>${scoreHtml}</td>
                     <td><strong>${stats.totalGamesPlayed}</strong></td>
                     <td><span class="pos" style="font-weight: 700;">${stats.gamesWon}</span></td>
@@ -3447,12 +4001,15 @@ function renderSessionsTab(games, overrideFilter) {
                 ${bockCount > 0 ? `<div class="stats-pill">🔥 ${bockCount} Runden unter Bock</div>` : ''}
                 ${totalFuechse > 0 ? `<div class="stats-pill">🦊 ${totalFuechse} Füchse gefangen</div>` : ''}
                 ${totalKarlchen > 0 ? `<div class="stats-pill">🃏 ${totalKarlchen} Karlchen</div>` : ''}
+                ${totalVolles > 0 ? `<div class="stats-pill">💎 ${totalVolles} Volles</div>` : ''}
             </div>
         `;
+
+        const sessionChartHtml = buildSessionProgressionChartHtml(game, `session-chart-${String(game.id || gameIdx).replace(/[^a-zA-Z0-9_-]/g, '_')}`);
         
         const actionBtnHtml = `
             <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
-                <button class="btn-secondary" style="color: var(--danger); font-size: 12px; padding: 6px 12px;" onclick="deleteGameFromHistory('${game.id}')">
+                <button class="btn-secondary stats-delete-row-btn" style="color: var(--danger); font-size: 12px; padding: 6px 12px;" onclick="deleteGameFromHistory('${escapeHtmlSafe(game.id)}')">
                     <svg viewBox="0 0 448 512" style="width: 12px; height: 12px; fill: currentColor; vertical-align: middle; margin-right: 4px;"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-145L416 128z"/></svg> Spielabend löschen
                 </button>
             </div>
@@ -3465,7 +4022,6 @@ function renderSessionsTab(games, overrideFilter) {
                         <thead>
                             <tr>
                                 <th>Platz</th>
-                                <th>Datum</th>
                                 <th>Name</th>
                                 <th>Punkte</th>
                                 <th>Runden</th>
@@ -3480,6 +4036,7 @@ function renderSessionsTab(games, overrideFilter) {
                     </table>
                 </div>
                 ${highlightsHtml}
+                ${sessionChartHtml}
                 ${actionBtnHtml}
             </div>
         `;
@@ -3491,15 +4048,18 @@ function renderSessionsTab(games, overrideFilter) {
 
 function renderHallOfFameTab(games) {
     const badgesContainer = document.getElementById('stats-badges-container');
+    const seasonChartContainer = document.getElementById('stats-season-chart-container');
     const tbody = document.getElementById('stats-halloffame-tbody');
     if (!tbody || !badgesContainer) return;
     badgesContainer.innerHTML = '';
+    if (seasonChartContainer) seasonChartContainer.innerHTML = '';
     tbody.innerHTML = '';
+    updateHallOfFameSortHeaders();
     
     if (games.length === 0) return;
     
     const summaryMap = {};
-    let globalMaxRound = { points: 0, player: '', desc: '' };
+    let globalMaxRound = { points: 0, players: [], desc: '' };
     
     games.forEach(game => {
         const gameStats = game.players.map((p, i) => calculatePlayerStatsForGame(game, i)).filter(s => s !== null);
@@ -3509,10 +4069,13 @@ function renderHallOfFameTab(games) {
         game.players.forEach((p, pIdx) => {
             const stats = calculatePlayerStatsForGame(game, pIdx);
             if (!stats) return;
+            const cleanName = String(p.name || '').trim();
+            const key = cleanName.toLowerCase();
+            if (!key) return;
             
-            if (!summaryMap[p.name]) {
-                summaryMap[p.name] = {
-                    name: p.name,
+            if (!summaryMap[key]) {
+                summaryMap[key] = {
+                    name: cleanName,
                     sessionsPlayed: 0,
                     sessionsWon: 0,
                     totalScore: 0,
@@ -3523,11 +4086,16 @@ function renderHallOfFameTab(games) {
                     solosLost: 0,
                     fuechse: 0,
                     karlchen: 0,
-                    maxRound: 0
+                    volles: 0,
+                    maxRound: 0,
+                    minRound: 0
                 };
             }
             
-            const entry = summaryMap[p.name];
+            const entry = summaryMap[key];
+            if (entry.name === entry.name.toLowerCase() && cleanName !== cleanName.toLowerCase()) {
+                entry.name = cleanName;
+            }
             entry.sessionsPlayed++;
             if (topScore !== null && stats.score === topScore && stats.totalGamesPlayed > 0) {
                 entry.sessionsWon++;
@@ -3540,12 +4108,12 @@ function renderHallOfFameTab(games) {
             entry.solosLost += stats.solosLost;
             entry.fuechse += stats.fuechse;
             entry.karlchen += stats.karlchen;
-            if (stats.highestRound > entry.maxRound) {
-                entry.maxRound = stats.highestRound;
-            }
+            entry.volles += stats.volles;
+            if (stats.highestRound > entry.maxRound) entry.maxRound = stats.highestRound;
+            if (stats.lowestRound < entry.minRound) entry.minRound = stats.lowestRound;
         });
         
-        (game.rounds || []).forEach((r, idx) => {
+        (game.rounds || []).forEach((r) => {
             const pts = r.points || 0;
             if (pts >= globalMaxRound.points && pts > 0) {
                 const roundWinners = Array.isArray(r.winningPlayers)
@@ -3569,7 +4137,12 @@ function renderHallOfFameTab(games) {
         });
     });
     
-    const summaryList = Object.values(summaryMap);
+    const summaryList = Object.values(summaryMap).map(item => ({
+        ...item,
+        avgPerSession: item.sessionsPlayed > 0 ? (item.totalScore / item.sessionsPlayed) : 0,
+        avgPerRound: item.totalRounds > 0 ? (item.totalScore / item.totalRounds) : 0,
+        winRate: item.totalRounds > 0 ? ((item.gamesWon / item.totalRounds) * 100) : 0
+    }));
     if (summaryList.length === 0) return;
     
     const maxSessionsWon = Math.max(0, ...summaryList.map(s => s.sessionsWon));
@@ -3584,57 +4157,108 @@ function renderHallOfFameTab(games) {
     const maxKarlchen = Math.max(0, ...summaryList.map(s => s.karlchen));
     const bestKarlchenNames = maxKarlchen > 0 ? summaryList.filter(s => s.karlchen === maxKarlchen).map(s => s.name).join(', ') : '-';
 
+    const maxVolles = Math.max(0, ...summaryList.map(s => s.volles));
+    const bestVollesNames = maxVolles > 0 ? summaryList.filter(s => s.volles === maxVolles).map(s => s.name).join(', ') : '-';
+
     const maxRoundPlayerNames = (globalMaxRound.players && globalMaxRound.players.length > 0) ? globalMaxRound.players.join(', ') : '';
     
     const badgesHtml = `
         <div class="stats-record-card">
             <span class="stats-record-title">🥇 Tagessieger-König</span>
             <span class="stats-record-value">${maxSessionsWon > 0 ? maxSessionsWon + 'x 1. Platz' : '-'}</span>
-            <span class="stats-record-player">${bestWinnerNames}</span>
+            <span class="stats-record-player">${escapeHtmlSafe(bestWinnerNames)}</span>
         </div>
         <div class="stats-record-card">
             <span class="stats-record-title">👑 Solo-König</span>
             <span class="stats-record-value">${maxSolosWon > 0 ? maxSolosWon + ' Solos gew.' : '-'}</span>
-            <span class="stats-record-player">${bestSoloistNames}</span>
+            <span class="stats-record-player">${escapeHtmlSafe(bestSoloistNames)}</span>
         </div>
         <div class="stats-record-card">
             <span class="stats-record-title">🦊 Fuchsjäger</span>
             <span class="stats-record-value">${maxFuechse > 0 ? maxFuechse + ' Füchse' : '-'}</span>
-            <span class="stats-record-player">${bestFuchsNames}</span>
+            <span class="stats-record-player">${escapeHtmlSafe(bestFuchsNames)}</span>
         </div>
         <div class="stats-record-card">
             <span class="stats-record-title">🃏 Karlchen-Meister</span>
             <span class="stats-record-value">${maxKarlchen > 0 ? maxKarlchen + ' Karlchen' : '-'}</span>
-            <span class="stats-record-player">${bestKarlchenNames}</span>
+            <span class="stats-record-player">${escapeHtmlSafe(bestKarlchenNames)}</span>
         </div>
+        ${maxVolles > 0 ? `
+        <div class="stats-record-card">
+            <span class="stats-record-title">💎 Volles-Sammler</span>
+            <span class="stats-record-value">${maxVolles} Volles</span>
+            <span class="stats-record-player">${escapeHtmlSafe(bestVollesNames)}</span>
+        </div>` : ''}
         ${globalMaxRound.points > 0 ? `
         <div class="stats-record-card">
             <span class="stats-record-title">💥 Rekord-Runde</span>
             <span class="stats-record-value">+${globalMaxRound.points} Pkt.</span>
-            <span class="stats-record-player">${maxRoundPlayerNames ? maxRoundPlayerNames + ' · ' : ''}${globalMaxRound.desc}</span>
+            <span class="stats-record-player">${escapeHtmlSafe(maxRoundPlayerNames ? maxRoundPlayerNames + ' · ' : '')}${escapeHtmlSafe(globalMaxRound.desc)}</span>
         </div>` : ''}
     `;
     badgesContainer.innerHTML = badgesHtml;
-    
-    summaryList.sort((a, b) => b.totalScore - a.totalScore);
+
+    if (seasonChartContainer) {
+        seasonChartContainer.innerHTML = buildSeasonProgressionChartHtml(games, seasonChartMode);
+    }
+
+    const sortKey = hallOfFameSort.key || 'totalScore';
+    const sortDir = hallOfFameSort.dir === 'asc' ? 1 : -1;
+    const getSortValue = (item) => {
+        switch (sortKey) {
+            case 'name': return item.name.toLowerCase();
+            case 'sessionsPlayed': return item.sessionsPlayed;
+            case 'sessionsWon': return item.sessionsWon;
+            case 'avgPerSession': return item.avgPerSession;
+            case 'avgPerRound': return item.avgPerRound;
+            case 'gamesWon': return item.gamesWon;
+            case 'winRate': return item.winRate;
+            case 'solosWon': return item.solosWon;
+            case 'maxRound': return item.maxRound;
+            case 'fuechse': return item.fuechse;
+            case 'karlchen': return item.karlchen;
+            case 'volles': return item.volles;
+            case 'totalScore':
+            default:
+                return item.totalScore;
+        }
+    };
+
+    summaryList.sort((a, b) => {
+        const va = getSortValue(a);
+        const vb = getSortValue(b);
+        if (typeof va === 'string' && typeof vb === 'string') {
+            return va.localeCompare(vb, 'de', { sensitivity: 'base' }) * sortDir;
+        }
+        if (va !== vb) return (va > vb ? 1 : -1) * sortDir;
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+    });
     
     let currentRank = 1;
     summaryList.forEach((item, idx) => {
-        if (idx > 0 && item.totalScore < summaryList[idx - 1].totalScore) {
+        if (idx > 0 && getSortValue(item) !== getSortValue(summaryList[idx - 1])) {
             currentRank = idx + 1;
         }
         const tr = document.createElement('tr');
         
-        let medal = (currentRank === 1) ? '🥇 ' : (currentRank === 2 ? '🥈 ' : (currentRank === 3 ? '🥉 ' : ''));
+        const showMedals = sortKey !== 'name' && hallOfFameSort.dir === 'desc';
+        let medal = showMedals ? ((currentRank === 1) ? '🥇 ' : (currentRank === 2 ? '🥈 ' : (currentRank === 3 ? '🥉 ' : ''))) : '';
         const scoreClass = item.totalScore > 0 ? 'pos' : (item.totalScore < 0 ? 'neg' : '');
         const scorePrefix = item.totalScore > 0 ? '+' : '';
         const scoreHtml = `<span class="score-diff ${scoreClass}" style="font-size: 15px; font-weight: 800;">${scorePrefix}${item.totalScore}</span>`;
+
+        const avgSessVal = item.avgPerSession;
+        const avgSessStr = avgSessVal.toFixed(1);
+        const avgSessPrefix = avgSessVal > 0 ? '+' : '';
+        const avgSessClass = avgSessVal > 0 ? 'pos' : (avgSessVal < 0 ? 'neg' : '');
         
-        const avgPerRound = item.totalRounds > 0 ? (item.totalScore / item.totalRounds).toFixed(1) : '0.0';
-        const avgPrefix = (item.totalScore / (item.totalRounds || 1)) > 0 ? '+' : '';
-        const avgClass = avgPerRound > 0 ? 'pos' : (avgPerRound < 0 ? 'neg' : '');
+        const avgRoundVal = item.avgPerRound;
+        const avgPerRound = avgRoundVal.toFixed(1);
+        const avgPrefix = avgRoundVal > 0 ? '+' : '';
+        const avgClass = avgRoundVal > 0 ? 'pos' : (avgRoundVal < 0 ? 'neg' : '');
         
-        const winRate = item.totalRounds > 0 ? ((item.gamesWon / item.totalRounds) * 100).toFixed(1) + '%' : '0%';
+        const winRate = item.totalRounds > 0 ? item.winRate.toFixed(1) + '%' : '0%';
         
         let soloHtml = '<span class="text-muted">-</span>';
         if (item.solosWon > 0 || item.solosLost > 0) {
@@ -3642,26 +4266,34 @@ function renderHallOfFameTab(games) {
             const sRate = Math.round((item.solosWon / sTotal) * 100);
             soloHtml = `<span class="pos" style="font-weight: 700;">${item.solosWon}W</span> / <span class="neg" style="font-weight: 700;">${item.solosLost}L</span> <span class="text-muted" style="font-size: 11px;">(${sRate}%)</span>`;
         }
+
+        const bestWorstHtml = (item.maxRound > 0 || item.minRound < 0)
+            ? `<span class="pos" style="font-weight: 700;">+${item.maxRound}</span> / <span class="neg" style="font-weight: 700;">${item.minRound}</span>`
+            : '<span class="text-muted">-</span>';
         
         tr.innerHTML = `
             <td><strong>${medal}${currentRank}.</strong></td>
-            <td><strong>${item.name}</strong></td>
+            <td><strong>${escapeHtmlSafe(item.name)}</strong></td>
             <td>${item.sessionsPlayed}</td>
             <td><strong style="color: var(--gold);">${item.sessionsWon > 0 ? item.sessionsWon + 'x 🥇' : '-'}</strong></td>
             <td>${scoreHtml}</td>
+            <td><span class="${avgSessClass}" style="font-weight: 700;">${avgSessPrefix}${avgSessStr}</span></td>
             <td><span class="${avgClass}" style="font-weight: 700;">${avgPrefix}${avgPerRound}</span></td>
             <td><span class="pos" style="font-weight: 700;">${item.gamesWon}</span> / <span class="neg" style="font-weight: 700;">${item.gamesLost}</span></td>
             <td><strong>${winRate}</strong></td>
             <td>${soloHtml}</td>
+            <td style="white-space: nowrap;">${bestWorstHtml}</td>
             <td>${item.fuechse > 0 ? `<span class="stats-pill" style="padding: 2px 8px; font-size: 11px;">${item.fuechse} 🦊</span>` : '-'}</td>
             <td>${item.karlchen > 0 ? `<span class="stats-pill" style="padding: 2px 8px; font-size: 11px;">${item.karlchen} 🃏</span>` : '-'}</td>
+            <td>${item.volles > 0 ? `<span class="stats-pill" style="padding: 2px 8px; font-size: 11px;">${item.volles} 💎</span>` : '-'}</td>
         `;
         tbody.appendChild(tr);
     });
 }
 
 function renderStats() {
-    const games = getAllGamesList();
+    const allGames = getAllGamesList();
+    const games = filterGamesByPeriod(allGames, currentStatsPeriod);
     const emptyMsg = document.getElementById('stats-empty-msg');
     
     if (emptyMsg) {
@@ -3748,6 +4380,7 @@ function deleteGameFromHistory(gameId) {
                 updatePlayerOptions();
             }
             saveState();
+            updateStatsPeriodFilter();
             updateStatsPlayerFilter();
             renderStats();
             renderDataSyncOverview();
@@ -3779,6 +4412,7 @@ function clearStatsHistory() {
             });
             state.history = [];
             saveState();
+            updateStatsPeriodFilter();
             updateStatsPlayerFilter();
             renderStats();
             renderDataSyncOverview();
@@ -3841,17 +4475,23 @@ function generateHistoryHtmlDocument() {
     const dokorundeContainer = document.getElementById('stats-dokorunde-list');
     const sessionsContainer = document.getElementById('stats-sessions-list');
     const badgesContainer = document.getElementById('stats-badges-container');
+    const seasonChartContainer = document.getElementById('stats-season-chart-container');
     const halloffameTbody = document.getElementById('stats-halloffame-tbody');
 
     const dokorundeClone = dokorundeContainer ? dokorundeContainer.cloneNode(true) : document.createElement('div');
+    dokorundeClone.querySelectorAll('.stats-delete-icon-btn').forEach(btn => btn.remove());
     dokorundeClone.querySelectorAll('.stats-session-details').forEach(el => { el.style.display = 'block'; });
 
     // Clone sessions HTML and remove delete buttons & expand all cards
     const sessionsClone = sessionsContainer ? sessionsContainer.cloneNode(true) : document.createElement('div');
-    sessionsClone.querySelectorAll('button').forEach(btn => btn.remove());
+    sessionsClone.querySelectorAll('.stats-delete-icon-btn, .stats-delete-row-btn').forEach(btn => btn.remove());
     sessionsClone.querySelectorAll('.stats-session-details').forEach(el => { el.style.display = 'block'; });
 
+    const seasonChartClone = seasonChartContainer ? seasonChartContainer.cloneNode(true) : document.createElement('div');
+    seasonChartClone.querySelectorAll('.stats-chart-mode-btns').forEach(el => el.remove());
+
     const badgesHtml = badgesContainer ? badgesContainer.innerHTML : '';
+    const seasonChartHtml = seasonChartClone.innerHTML || '';
     const halloffameRowsHtml = halloffameTbody ? halloffameTbody.innerHTML : '';
 
     // Restore current active tab view
@@ -3870,7 +4510,7 @@ function generateHistoryHtmlDocument() {
     <style>
 ${appCss}
 body { padding: 24px; height: auto; }
-.export-container { max-width: 1000px; margin: 0 auto; }
+.export-container { max-width: 1100px; margin: 0 auto; }
 .export-section { margin-bottom: 36px; }
 .export-section h2 { border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 16px; }
     </style>
@@ -3895,21 +4535,25 @@ body { padding: 24px; height: auto; }
         <div class="export-section">
             <h2>🏆 Rangliste & Rekorde</h2>
             <div class="stats-badges-grid">${badgesHtml}</div>
+            <div>${seasonChartHtml}</div>
             <div class="stats-table-wrapper">
                 <table class="stats-table">
                     <thead>
                         <tr>
                             <th>Rang</th>
                             <th>Spieler</th>
-                            <th>Partien</th>
+                            <th>Abende</th>
                             <th>Tagessiege</th>
-                            <th>Punkte gesamt</th>
-                            <th>Ø Pkt. / Rd.</th>
+                            <th>Punkte</th>
+                            <th>Ø / Abend</th>
+                            <th>Ø / Rd.</th>
                             <th>Spiele (G / V)</th>
                             <th>Siegquote</th>
                             <th>Solo (G / V)</th>
+                            <th>Beste / Tiefste</th>
                             <th>🦊 Füchse</th>
                             <th>🃏 Karlchen</th>
+                            <th>💎 Volles</th>
                         </tr>
                     </thead>
                     <tbody>${halloffameRowsHtml}</tbody>
@@ -3925,6 +4569,21 @@ body { padding: 24px; height: auto; }
         el.style.display = isHidden ? 'block' : 'none';
         var chevron = document.getElementById('chevron-' + id);
         if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    function toggleChartSeriesHighlight(chartId, seriesIdx) {
+        var card = document.getElementById(chartId);
+        if (!card) return;
+        var prev = card.getAttribute('data-active-series');
+        var next = (prev !== null && prev !== '' && Number(prev) === Number(seriesIdx)) ? '' : String(seriesIdx);
+        card.setAttribute('data-active-series', next);
+        card.querySelectorAll('.chart-series-group').forEach(function(grp) {
+            grp.classList.toggle('dimmed', next !== '' && grp.getAttribute('data-series-idx') !== next);
+        });
+        card.querySelectorAll('.stats-legend-pill').forEach(function(pill) {
+            var idx = pill.getAttribute('data-series-idx');
+            pill.classList.toggle('dimmed', next !== '' && idx !== next);
+            pill.classList.toggle('highlighted', next !== '' && idx === next);
+        });
     }
     <\/script>
 </body>
@@ -4123,6 +4782,7 @@ function refreshUiAfterDataChange() {
     }
     const statsModal = document.getElementById('stats-modal');
     if (statsModal && statsModal.classList.contains('active')) {
+        updateStatsPeriodFilter();
         updateStatsPlayerFilter();
         renderStats();
     }
